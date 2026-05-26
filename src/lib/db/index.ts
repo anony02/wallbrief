@@ -12,7 +12,7 @@ export const db = connectionString
 export function requireDb() {
   if (!db) {
     throw new Error(
-      "DATABASE_URL is not set. Add it to .env.local or use mock data in development.",
+      "DATABASE_URL is not set. Add it to .env.local and run npm run db:push.",
     );
   }
   return db;

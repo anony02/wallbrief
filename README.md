@@ -36,13 +36,10 @@ npm install
 npm run dev
 ```
 
-`DATABASE_URL` 없이도 **목업 데이터**로 UI를 확인할 수 있습니다.
-
-`DATABASE_URL`만 설정하고 테이블이 없으면 500 오류가 납니다. **반드시** 아래를 실행하세요:
+`DATABASE_URL`이 없거나 브리핑이 없으면 **빈 상태** 화면이 표시됩니다. 실제 데이터를 보려면 아래를 실행하세요:
 
 ```bash
 npm run db:push      # Neon에 테이블 생성
-npm run db:seed      # (선택) 목업 브리핑 1건 삽입
 npm run db:studio    # Drizzle Studio
 ```
 
@@ -60,7 +57,7 @@ src/
   components/          # UI & 레이아웃
   lib/
     db/                # Drizzle 스키마
-    data/              # 데이터 접근 + mock
+    data/              # DB 데이터 접근
     services/          # OpenAI, Finnhub, 파이프라인
 ```
 
