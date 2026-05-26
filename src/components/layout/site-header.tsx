@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { MobileNav } from "@/components/layout/mobile-nav";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { SubscribeDialog } from "@/components/subscribe/subscribe-form";
 import { formatBriefingDate } from "@/lib/format";
@@ -18,11 +19,11 @@ type SiteHeaderProps = {
 export function SiteHeader({ briefingDate, active = "home" }: SiteHeaderProps) {
   return (
     <header className="border-b border-border bg-background">
-      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-6 lg:px-16">
-        <div className="flex items-center gap-10">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:h-[72px] sm:px-6 lg:px-16">
+        <div className="flex items-center gap-6 sm:gap-10">
           <Link
             href="/"
-            className="font-serif text-[28px] font-semibold tracking-tight text-foreground"
+            className="font-serif text-2xl font-semibold tracking-tight text-foreground sm:text-[28px]"
           >
             WallBrief
           </Link>
@@ -45,7 +46,7 @@ export function SiteHeader({ briefingDate, active = "home" }: SiteHeaderProps) {
             <SubscribeDialog triggerLabel="구독" variant="link" />
           </nav>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           {briefingDate && (
             <span className="hidden font-mono text-xs tracking-wide text-muted-foreground lg:inline">
               {formatBriefingDate(briefingDate)}
@@ -53,6 +54,7 @@ export function SiteHeader({ briefingDate, active = "home" }: SiteHeaderProps) {
           )}
           <ThemeToggle />
           <SubscribeDialog className="hidden sm:inline-flex" />
+          <MobileNav active={active} />
         </div>
       </div>
     </header>
