@@ -1,0 +1,42 @@
+---
+description: SemVer, Keep a Changelog, and GitHub Release — required for version bumps and releases
+alwaysApply: true
+---
+
+# Release conventions
+
+Before **any** version bump, `CHANGELOG.md` edit, git tag, or GitHub Release, read `docs/RELEASE_CONVENTION.md` and follow it exactly.
+
+## Version
+
+- **SemVer 2.0.0**: `MAJOR.MINOR.PATCH` in `package.json`
+- **Tag**: annotated `vX.Y.Z` matching `package.json`
+- **Production baseline**: `1.0.0+`
+
+## Changelog
+
+- Format: [Keep a Changelog](https://keepachangelog.com/) — [`CHANGELOG.md`](../CHANGELOG.md)
+- `[Unreleased]` for merged-but-unreleased work
+- Move to `[X.Y.Z] - YYYY-MM-DD` at release time
+
+## Release commit
+
+```
+chore(release): vX.Y.Z
+```
+
+## GitHub Release
+
+- Body template: [`.github/RELEASE_TEMPLATE.md`](../.github/RELEASE_TEMPLATE.md)
+- Auto-notes config: [`.github/release.yml`](../.github/release.yml)
+- Highlights in **한글**; technical list from CHANGELOG (English)
+
+## Rules
+
+- Bump from commits since last tag (feat → MINOR, fix → PATCH, BREAKING → MAJOR)
+- Run `npm run build` before release
+- Only release when the user explicitly asks (unless delegated release workflow)
+- Never include secrets in release notes
+
+Full spec: `docs/RELEASE_CONVENTION.md`  
+Commits: `docs/COMMIT_CONVENTION.md` · PRs: `docs/PR_CONVENTION.md`
