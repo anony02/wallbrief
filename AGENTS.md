@@ -31,6 +31,9 @@ Instructions for **Cursor**, **Claude Code**, **Codex**, **GitHub Copilot**, and
 
 Daily US stock market briefing — Next.js 16, Drizzle, Neon, Vercel Cron.
 
+- CI: `.github/workflows/ci.yml` — `npm run lint` + `npm run build` (no secrets)
+- Ops docs: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+
 - `npm run dev` — local dev (mock data without `DATABASE_URL`)
 - `npm run db:push` — apply schema
 - Design source: `wallbrief.pen`

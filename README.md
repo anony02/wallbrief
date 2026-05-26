@@ -20,6 +20,14 @@ GitHub Flow with **[Conventional Commits 1.0.0](https://www.conventionalcommits.
 - [docs/PR_CONVENTION.md](docs/PR_CONVENTION.md) — pull requests
 - [.github/pull_request_template.md](.github/pull_request_template.md) — PR template
 
+## Operations (무료 티어)
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — 시스템 구성
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — Vercel·Neon·CI·branch protection
+- [SECURITY.md](SECURITY.md) — 보안 제보
+- **CI:** PR마다 GitHub Actions (`lint` + `build`) — [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
+- **Dependabot:** 주 1회 의존성 업데이트 PR
+
 ## Getting Started
 
 ```bash

@@ -1,0 +1,24 @@
+# Dependabot — GitHub 무료 포함
+
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    labels:
+      - type:chore
+    commit-message:
+      prefix: chore
+      prefix-development: chore
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    labels:
+      - type:chore
