@@ -1,0 +1,102 @@
+import {
+  date,
+  integer,
+  jsonb,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+export const sentimentEnum = pgEnum("sentiment", [
+  "positive",
+  "neutral",
+  "negative",
+]);
+
+export const subscriberStatusEnum = pgEnum("subscriber_status", [
+  "active",
+  "unsubscribed",
+]);
+
+export const briefings = pgTable(
+  "briefings",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    briefingDate: date("briefing_date").notNull(),
+    summary: text("summary").notNull(),
+    marketSnapshot: jsonb("market_snapshot").$type<MarketSnapshot>().notNull(),
+    tags: text("tags").array().notNull().default([]),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [uniqueIndex("briefings_date_idx").on(table.briefingDate)],
+);
+
+export const articles = pgTable("articles", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  briefingId: uuid("briefing_id")
+    .notNull()
+    .references(() => briefings.id, { onDelete: "cascade" }),
+  slug: text("slug").notNull().unique(),
+  category: text("category").notNull(),
+  title: text("title").notNull(),
+  excerpt: text("excerpt").notNull(),
+  body: text("body").notNull(),
+  sentiment: sentimentEnum("sentiment").notNull().default("neutral"),
+  sortOrder: integer("sort_order").notNull().default(0),
+  keyTakeaways: text("key_takeaways").array().notNull().default([]),
+  relatedTickers: jsonb("related_tickers")
+    .$type<RelatedTicker[]>()
+    .notNull()
+    .default([]),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
+export const subscribers = pgTable(
+  "subscribers",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    email: text("email").notNull(),
+    status: subscriberStatusEnum("status").notNull().default("active"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [uniqueIndex("subscribers_email_idx").on(table.email)],
+);
+
+export type MarketIndex = {
+  name: string;
+  value: string;
+  change: string;
+  positive: boolean;
+};
+
+export type SectorSnapshot = {
+  name: string;
+  ticker: string;
+  change: string;
+  positive: boolean;
+};
+
+export type MarketSnapshot = {
+  indices: MarketIndex[];
+  sectors: SectorSnapshot[];
+};
+
+export type RelatedTicker = {
+  symbol: string;
+  price: string;
+  change: string;
+  positive: boolean;
+};
+
+export type Briefing = typeof briefings.$inferSelect;
+export type Article = typeof articles.$inferSelect;

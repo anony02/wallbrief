@@ -1,0 +1,58 @@
+import { eq } from "drizzle-orm";
+import { NextResponse } from "next/server";
+import { z } from "zod";
+
+import { db, requireDb } from "@/lib/db";
+import { subscribers } from "@/lib/db/schema";
+import { env, hasDatabase } from "@/lib/env";
+
+const bodySchema = z.object({
+  email: z.string().email("올바른 이메일을 입력해주세요."),
+});
+
+export async function POST(request: Request) {
+  const json = await request.json();
+  const parsed = bodySchema.safeParse(json);
+
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message ?? "Invalid email" },
+      { status: 400 },
+    );
+  }
+
+  const { email } = parsed.data;
+
+  if (hasDatabase() && db) {
+    const database = requireDb();
+    const existing = await database
+      .select()
+      .from(subscribers)
+      .where(eq(subscribers.email, email))
+      .limit(1);
+
+    if (existing.length === 0) {
+      await database.insert(subscribers).values({ email });
+    }
+
+    if (env.RESEND_API_KEY && env.RESEND_FROM_EMAIL) {
+      const { Resend } = await import("resend");
+      const resend = new Resend(env.RESEND_API_KEY);
+      await resend.emails.send({
+        from: env.RESEND_FROM_EMAIL,
+        to: email,
+        subject: "WallBrief 구독을 환영합니다",
+        html: `<p>매일 아침 미국 주식 브리핑을 보내드립니다.</p>`,
+      });
+    }
+
+    return NextResponse.json({
+      message: "구독이 완료되었습니다. 내일 아침 첫 브리핑을 보내드릴게요.",
+    });
+  }
+
+  return NextResponse.json({
+    message:
+      "구독 요청이 접수되었습니다. (개발 모드: DATABASE_URL 설정 시 저장됩니다)",
+  });
+}

@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# WallBrief
+
+하루 1회, 미국 증시 핵심 뉴스를 AI가 요약해 전달하는 브리핑 서비스입니다.
+
+## Tech Stack
+
+- **Next.js 16** (App Router) + TypeScript
+- **Tailwind CSS v4** + shadcn/ui
+- **Drizzle ORM** + PostgreSQL (Neon)
+- **OpenAI** — 일일 브리핑 생성
+- **Finnhub** — 시세·뉴스
+- **Resend** — 이메일 구독
+- **Vercel** — 배포 & Cron (`0 22 * * *` UTC ≈ KST 07:00)
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+cp .env.example .env.local
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`DATABASE_URL` 없이도 **목업 데이터**로 UI를 확인할 수 있습니다.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+`DATABASE_URL`만 설정하고 테이블이 없으면 500 오류가 납니다. **반드시** 아래를 실행하세요:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run db:push      # Neon에 테이블 생성
+npm run db:seed      # (선택) 목업 브리핑 1건 삽입
+npm run db:studio    # Drizzle Studio
+```
 
-## Learn More
+### Cron (로컬 테스트)
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/generate-briefing
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project Structure
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+src/
+  app/                 # 페이지 & API
+  components/          # UI & 레이아웃
+  lib/
+    db/                # Drizzle 스키마
+    data/              # 데이터 접근 + mock
+    services/          # OpenAI, Finnhub, 파이프라인
+```
 
-## Deploy on Vercel
+## Pages
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Route | Description |
+|-------|-------------|
+| `/` | 오늘의 브리핑 |
+| `/archive` | 아카이브 |
+| `/article/[slug]` | 뉴스 상세 |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Design
+
+UI 디자인 원본: `wallbrief.pen` (Pencil)
