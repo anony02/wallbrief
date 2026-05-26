@@ -18,7 +18,9 @@ export function NewsList({ articles, briefingDate }: NewsListProps) {
           <p className="font-mono text-[10px] tracking-[0.2em] text-muted-foreground">
             SECTION 02
           </p>
-          <h2 className="mt-2 font-serif text-4xl font-semibold">주요 뉴스 5선</h2>
+          <h2 className="mt-2 font-serif text-4xl font-semibold">
+            주요 뉴스 {articles.length}선
+          </h2>
         </div>
         <Link
           href="/archive"

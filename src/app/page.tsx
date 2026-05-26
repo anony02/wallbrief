@@ -1,5 +1,6 @@
 import { HeroPhoto } from "@/components/briefing/hero-photo";
 import { HeroSection } from "@/components/briefing/hero-section";
+import { EmptyBriefing } from "@/components/briefing/empty-briefing";
 import { NewsList } from "@/components/briefing/news-list";
 import { SectorGrid } from "@/components/briefing/sector-grid";
 import { SubscribeCta } from "@/components/briefing/subscribe-cta";
@@ -11,7 +12,13 @@ import { getLatestBriefing } from "@/lib/data/briefings";
 export const revalidate = 3600;
 
 export default async function HomePage() {
-  const { briefing, articles } = await getLatestBriefing();
+  const data = await getLatestBriefing();
+
+  if (!data) {
+    return <EmptyBriefing />;
+  }
+
+  const { briefing, articles } = data;
   const snapshot = briefing.marketSnapshot;
 
   return (

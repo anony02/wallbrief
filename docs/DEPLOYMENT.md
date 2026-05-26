@@ -50,7 +50,6 @@ WallBrief를 **추가 유료 SaaS 없이** 배포·운영하는 절차입니다.
 ```bash
 # .env.local에 DATABASE_URL 설정 후
 npm run db:push
-npm run db:seed   # 선택
 ```
 
 ---
@@ -74,7 +73,7 @@ npm run db:seed   # 선택
 
 | 환경 | `DATABASE_URL` | 데이터 |
 |------|----------------|--------|
-| 로컬 (없음) | 비움 | 목업 |
+| 로컬 (없음) | 비움 | 빈 상태 UI |
 | 로컬 (있음, push 전) | 설정 | DB 또는 500 — `db:push` 필요 |
 | Vercel Preview | 선택 | Preview용 Neon 브랜치 권장 |
 | Production | 필수 | Neon production |
