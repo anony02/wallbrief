@@ -24,6 +24,12 @@ English, imperative, lowercase, ≤72 chars, no trailing period.
 - UI changes: include screenshots (desktop + mobile when relevant)
 - Never leave the template placeholders empty (`<!-- ... -->` only)
 
+## Labels (required)
+
+- Exactly one **`type:*`** label matching the PR title (`type:feat`, `type:fix`, `type:docs`, …)
+- Add **`area:*`** when the change is localized (`area:ui`, `area:api`, …)
+- Apply with `gh pr edit <n> --add-label "type:docs"` after creating the PR
+
 ## GitHub Flow
 
 - Base branch: **`master`**

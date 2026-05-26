@@ -60,6 +60,49 @@ GitHub auto-fills from `.github/pull_request_template.md`. **Do not delete secti
 
 ---
 
+## Labels (required)
+
+Apply GitHub labels on every PR so filters and release notes stay consistent. Labels mirror [Conventional Commits](./COMMIT_CONVENTION.md) types and project scopes.
+
+### Type labels (pick exactly one)
+
+| Label | When |
+|-------|------|
+| `type:feat` | New user-facing capability |
+| `type:fix` | Bug fix |
+| `type:docs` | Documentation or agent rules only |
+| `type:style` | Formatting, no logic change |
+| `type:refactor` | Refactor without feat/fix |
+| `type:perf` | Performance |
+| `type:test` | Tests only |
+| `type:build` | Build / dependencies |
+| `type:ci` | CI/CD |
+| `type:chore` | Other maintenance |
+
+Must match the PR title `type` (e.g. title `docs: ...` → label `type:docs`).
+
+### Area labels (optional, one or more)
+
+| Label | When |
+|-------|------|
+| `area:ui` | Components, styles, `wallbrief.pen` |
+| `area:api` | `src/app/api` |
+| `area:db` | Drizzle schema, migrations |
+| `area:cron` | Scheduled jobs, briefing pipeline |
+| `area:lib` | Shared utilities, services |
+
+### CLI
+
+```bash
+gh pr edit <number> --add-label "type:docs" --add-label "area:ui"
+```
+
+### AI agents
+
+When opening a PR, **always** add the matching `type:*` label and relevant `area:*` labels via `gh pr edit` or the GitHub API.
+
+---
+
 ## Branch naming
 
 ```

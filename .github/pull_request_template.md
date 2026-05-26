@@ -17,6 +17,13 @@
 - [ ] `test` — tests only
 - [ ] `build` / `ci` / `chore` — tooling, deps, pipeline
 
+## Labels
+
+<!-- Required: one type:* label matching the PR title; add area:* when applicable -->
+
+- [ ] `type:feat` / `type:fix` / `type:docs` / `type:chore` / other (see [docs/PR_CONVENTION.md](../docs/PR_CONVENTION.md))
+- [ ] `area:ui` / `area:api` / `area:db` / `area:cron` / `area:lib` (if applicable)
+
 ## Related issues
 
 <!-- Closes #123 / Refs #123 — or N/A -->
