@@ -12,6 +12,14 @@
 - **Resend** — 이메일 구독
 - **Vercel** — 배포 & Cron (`0 22 * * *` UTC ≈ KST 07:00)
 
+## Contributing
+
+GitHub Flow with **[Conventional Commits 1.0.0](https://www.conventionalcommits.org/)**:
+
+- [docs/COMMIT_CONVENTION.md](docs/COMMIT_CONVENTION.md) — commit messages
+- [docs/PR_CONVENTION.md](docs/PR_CONVENTION.md) — pull requests
+- [.github/pull_request_template.md](.github/pull_request_template.md) — PR template
+
 ## Getting Started
 
 ```bash
