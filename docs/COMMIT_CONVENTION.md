@@ -147,7 +147,8 @@ chore: tag v0.1.0 baseline
 
 Cursor, Claude Code, Codex, and other assistants **must** read this file before creating any git commit.
 
-For pull requests, see [PR_CONVENTION.md](./PR_CONVENTION.md).
+For pull requests, see [PR_CONVENTION.md](./PR_CONVENTION.md).  
+For releases, see [RELEASE_CONVENTION.md](./RELEASE_CONVENTION.md).
 
 Quick checklist:
 

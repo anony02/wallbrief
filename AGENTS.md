@@ -27,6 +27,17 @@ Instructions for **Cursor**, **Claude Code**, **Codex**, **GitHub Copilot**, and
 - Add **`type:*`** (+ **`area:*`** when relevant) labels on every PR
 - Only open a PR when the user explicitly requests it
 
+## Releases (required)
+
+**Always follow [docs/RELEASE_CONVENTION.md](docs/RELEASE_CONVENTION.md)** — SemVer 2.0.0 + Keep a Changelog + GitHub Releases.
+
+- Version source of truth: `package.json`; tag `vX.Y.Z` (annotated)
+- Changelog: [CHANGELOG.md](CHANGELOG.md) — update `[Unreleased]` on user-facing merges; cut version at release
+- Release body: [.github/RELEASE_TEMPLATE.md](.github/RELEASE_TEMPLATE.md) (한글 highlights + CHANGELOG detail)
+- Auto-notes: [.github/release.yml](.github/release.yml)
+- Release commit: `chore(release): vX.Y.Z`
+- Only tag or publish a GitHub Release when the user explicitly requests it
+
 ## Project
 
 Daily US stock market briefing — Next.js 16, Drizzle, Neon, Vercel Cron.

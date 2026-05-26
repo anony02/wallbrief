@@ -34,4 +34,4 @@ docs: document conventional commit rules
 - Prefer HEREDOC for multi-line messages on Unix; PowerShell here-string on Windows
 
 Full spec: `docs/COMMIT_CONVENTION.md`  
-PRs: `docs/PR_CONVENTION.md`
+PRs: `docs/PR_CONVENTION.md` · Releases: `docs/RELEASE_CONVENTION.md`

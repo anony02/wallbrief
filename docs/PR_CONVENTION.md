@@ -146,3 +146,4 @@ gh pr create --base master --head docs/commit-convention \
 
 - [GitHub Flow](https://docs.github.com/en/get-started/using-github/github-flow)
 - [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)
+- [Release convention](./RELEASE_CONVENTION.md) — SemVer, CHANGELOG, GitHub Releases

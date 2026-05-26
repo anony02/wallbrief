@@ -1,0 +1,33 @@
+# GitHub automatically generated release notes
+# https://docs.github.com/en/repositories/releasing-projects-on-github/automatically-generated-release-notes
+# Labels must match docs/PR_CONVENTION.md type:* labels
+
+changelog:
+  exclude:
+    labels:
+      - ignore-for-release
+  categories:
+    - title: Features
+      labels:
+        - type:feat
+    - title: Bug Fixes
+      labels:
+        - type:fix
+    - title: Documentation
+      labels:
+        - type:docs
+    - title: Performance
+      labels:
+        - type:perf
+    - title: Tests
+      labels:
+        - type:test
+    - title: Build & CI
+      labels:
+        - type:build
+        - type:ci
+    - title: Other Changes
+      labels:
+        - type:style
+        - type:refactor
+        - type:chore

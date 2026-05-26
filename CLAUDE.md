@@ -19,3 +19,10 @@ When creating pull requests, **strictly follow** [docs/PR_CONVENTION.md](docs/PR
 - Base: `master`
 
 Do not open a PR unless the user explicitly asks.
+
+## Releases
+
+When bumping versions, editing `CHANGELOG.md`, tagging, or drafting GitHub Releases, **strictly follow** [docs/RELEASE_CONVENTION.md](docs/RELEASE_CONVENTION.md).
+
+- SemVer + Keep a Changelog + [.github/RELEASE_TEMPLATE.md](.github/RELEASE_TEMPLATE.md)
+- Do not tag or publish a release unless the user explicitly asks.

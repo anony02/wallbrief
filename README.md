@@ -18,6 +18,7 @@ GitHub Flow with **[Conventional Commits 1.0.0](https://www.conventionalcommits.
 
 - [docs/COMMIT_CONVENTION.md](docs/COMMIT_CONVENTION.md) — commit messages
 - [docs/PR_CONVENTION.md](docs/PR_CONVENTION.md) — pull requests
+- [docs/RELEASE_CONVENTION.md](docs/RELEASE_CONVENTION.md) — SemVer releases & [CHANGELOG.md](CHANGELOG.md)
 - [.github/pull_request_template.md](.github/pull_request_template.md) — PR template
 
 ## Operations (무료 티어)
