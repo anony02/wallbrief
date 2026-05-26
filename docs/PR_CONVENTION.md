@@ -8,10 +8,11 @@ WallBrief는 **GitHub Flow**를 따르며, PR 제목은 **[Conventional Commits 
 
 ## PR을 여는 시점
 
-1. `master`에서 브랜치 생성 (`feature/*`, `design/*`, `fix/*`, `docs/*` 등)
+1. **`develop`** 에서 브랜치 생성 (`feature/*`, `design/*`, `fix/*`, `docs/*` 등)
 2. [COMMIT_CONVENTION.md](./COMMIT_CONVENTION.md)에 맞게 커밋 후 push
-3. **`master`** 로 PR 생성 (역방향 금지)
-4. CI·셀프 리뷰 후 merge
+3. **`develop`** 로 PR 생성 (일상 통합)
+4. 배포 시 **`develop` → `master`** PR로 프로덕션 반영 (Vercel Production)
+5. CI·셀프 리뷰 후 merge
 
 ---
 
@@ -126,14 +127,14 @@ Squash 시 **PR 제목 = 최종 커밋 제목**이 되도록 제목을 다듬습
 1. 이 문서와 [COMMIT_CONVENTION.md](./COMMIT_CONVENTION.md) 확인
 2. **본문은 한글로** 템플릿 전체 작성 (빈 템플릿 금지)
 3. PR 제목: Conventional Commits + **한글 설명**
-4. 대상 브랜치: **`master`**
+4. 대상 브랜치: **`develop`** (프로덕션 릴리스만 `master`)
 5. `type:*` (+ `area:*`) 라벨 부착
 6. 사용자가 PR 생성을 **명시적으로 요청**한 경우에만 생성
 
 ### `gh` 예시
 
 ```bash
-gh pr create --base master --head docs/commit-convention \
+gh pr create --base develop --head docs/commit-convention \
   --title "docs: PR 템플릿 및 컨벤션 문서 추가" \
   --body-file pr-body.md
 ```
