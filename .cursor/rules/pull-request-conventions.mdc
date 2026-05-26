@@ -1,40 +1,39 @@
 ---
-description: GitHub Flow PR conventions — required when creating pull requests
+description: GitHub Flow PR 컨벤션 — PR 생성 시 필수 (본문 한글)
 alwaysApply: true
 ---
 
 # Pull request conventions
 
-Before **`gh pr create`** or opening any PR, read `docs/PR_CONVENTION.md` and `.github/pull_request_template.md`.
+`gh pr create` 또는 PR 생성 전 `docs/PR_CONVENTION.md`, `.github/pull_request_template.md`를 읽습니다.
 
-## PR title (required)
+## PR 제목
 
-Same as commits — Conventional Commits 1.0.0:
+Conventional Commits 형식, **설명은 한글**:
 
 ```
-<type>(<scope>): <description>
+<type>(<scope>): <한글 설명>
 ```
 
-English, imperative, lowercase, ≤72 chars, no trailing period.
+예: `feat(ui): 모바일 내비게이션 메뉴 추가`
 
-## PR body (required)
+## PR 본문 (필수)
 
-- Use the GitHub template structure (Summary, Type, Issues, Screenshots, Checklist)
-- Fill **every section** — write `N/A` if not applicable
-- UI changes: include screenshots (desktop + mobile when relevant)
-- Never leave the template placeholders empty (`<!-- ... -->` only)
+- **전체 본문 한글** (코드·경로·URL·라벨명 제외)
+- 템플릿 섹션 모두 작성 — 없으면 `해당 없음`
+- UI 변경: 스크린샷 첨부 (데스크톱·모바일)
+- 빈 템플릿·영문 본문만 두지 않기
 
-## Labels (required)
+## 라벨 (필수)
 
-- Exactly one **`type:*`** label matching the PR title (`type:feat`, `type:fix`, `type:docs`, …)
-- Add **`area:*`** when the change is localized (`area:ui`, `area:api`, …)
-- Apply with `gh pr edit <n> --add-label "type:docs"` after creating the PR
+- `type:*` 하나 (제목 type과 일치)
+- 해당 시 `area:*` 추가
+- `gh pr edit <n> --add-label "type:docs"`
 
 ## GitHub Flow
 
-- Base branch: **`master`**
-- One logical change per PR when possible
-- Prefer squash merge; PR title becomes squash commit message
-- Only create a PR when the user explicitly requests it
+- Base: **`master`**
+- Squash merge 권장
+- 사용자가 PR 생성을 **명시적으로 요청**한 경우에만
 
-Full spec: `docs/PR_CONVENTION.md`
+상세: `docs/PR_CONVENTION.md`

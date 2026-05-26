@@ -22,7 +22,8 @@ Instructions for **Cursor**, **Claude Code**, **Codex**, **GitHub Copilot**, and
 
 - Base branch: `master`
 - Fill [.github/pull_request_template.md](.github/pull_request_template.md) completely (use `N/A` where needed)
-- PR title uses the same format as commit subjects
+- PR title: Conventional Commits format with **Korean** description (`docs: PR 템플릿 추가`)
+- PR body: **Korean** — fill `.github/pull_request_template.md` completely
 - Add **`type:*`** (+ **`area:*`** when relevant) labels on every PR
 - Only open a PR when the user explicitly requests it
 

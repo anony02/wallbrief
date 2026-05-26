@@ -14,8 +14,8 @@ Do not commit unless the user explicitly asks.
 
 When creating pull requests, **strictly follow** [docs/PR_CONVENTION.md](docs/PR_CONVENTION.md).
 
-- Title: `docs: add pull request template` (conventional format)
-- Body: complete `.github/pull_request_template.md` sections
+- Title: `docs: PR 템플릿 추가` (Conventional Commits + **한글** 설명)
+- Body: `.github/pull_request_template.md` 섹션을 **한글로** 모두 작성
 - Base: `master`
 
 Do not open a PR unless the user explicitly asks.
