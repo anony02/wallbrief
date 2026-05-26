@@ -33,4 +33,5 @@ docs: document conventional commit rules
 - Only commit when the user explicitly asks (unless they delegated commit workflow)
 - Prefer HEREDOC for multi-line messages on Unix; PowerShell here-string on Windows
 
-Full spec: `docs/COMMIT_CONVENTION.md`
+Full spec: `docs/COMMIT_CONVENTION.md`  
+PRs: `docs/PR_CONVENTION.md`

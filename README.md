@@ -14,7 +14,11 @@
 
 ## Contributing
 
-Commit messages follow **[Conventional Commits 1.0.0](https://www.conventionalcommits.org/)** — see [docs/COMMIT_CONVENTION.md](docs/COMMIT_CONVENTION.md).
+GitHub Flow with **[Conventional Commits 1.0.0](https://www.conventionalcommits.org/)**:
+
+- [docs/COMMIT_CONVENTION.md](docs/COMMIT_CONVENTION.md) — commit messages
+- [docs/PR_CONVENTION.md](docs/PR_CONVENTION.md) — pull requests
+- [.github/pull_request_template.md](.github/pull_request_template.md) — PR template
 
 ## Getting Started
 

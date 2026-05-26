@@ -1,5 +1,6 @@
 # GitHub Copilot — WallBrief
 
-Follow [docs/COMMIT_CONVENTION.md](../docs/COMMIT_CONVENTION.md) for all commit messages (Conventional Commits 1.0.0).
-
 See [AGENTS.md](../AGENTS.md) for project-wide agent instructions.
+
+- Commits: [docs/COMMIT_CONVENTION.md](../docs/COMMIT_CONVENTION.md) (Conventional Commits 1.0.0)
+- Pull requests: [docs/PR_CONVENTION.md](../docs/PR_CONVENTION.md) + [.github/pull_request_template.md](./pull_request_template.md)

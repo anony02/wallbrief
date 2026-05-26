@@ -1,0 +1,34 @@
+---
+description: GitHub Flow PR conventions — required when creating pull requests
+alwaysApply: true
+---
+
+# Pull request conventions
+
+Before **`gh pr create`** or opening any PR, read `docs/PR_CONVENTION.md` and `.github/pull_request_template.md`.
+
+## PR title (required)
+
+Same as commits — Conventional Commits 1.0.0:
+
+```
+<type>(<scope>): <description>
+```
+
+English, imperative, lowercase, ≤72 chars, no trailing period.
+
+## PR body (required)
+
+- Use the GitHub template structure (Summary, Type, Issues, Screenshots, Checklist)
+- Fill **every section** — write `N/A` if not applicable
+- UI changes: include screenshots (desktop + mobile when relevant)
+- Never leave the template placeholders empty (`<!-- ... -->` only)
+
+## GitHub Flow
+
+- Base branch: **`master`**
+- One logical change per PR when possible
+- Prefer squash merge; PR title becomes squash commit message
+- Only create a PR when the user explicitly requests it
+
+Full spec: `docs/PR_CONVENTION.md`

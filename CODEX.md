@@ -1,5 +1,6 @@
 # OpenAI Codex — WallBrief
 
-Read [AGENTS.md](AGENTS.md) and [docs/COMMIT_CONVENTION.md](docs/COMMIT_CONVENTION.md) before any git commit.
+Read [AGENTS.md](AGENTS.md) before any git commit or pull request.
 
-Use **Conventional Commits 1.0.0**: `type(scope): imperative description`
+- Commits: [docs/COMMIT_CONVENTION.md](docs/COMMIT_CONVENTION.md) — `type(scope): imperative description`
+- PRs: [docs/PR_CONVENTION.md](docs/PR_CONVENTION.md) — same title format + filled PR template

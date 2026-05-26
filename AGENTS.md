@@ -16,6 +16,15 @@ Instructions for **Cursor**, **Claude Code**, **Codex**, **GitHub Copilot**, and
 - Only commit when the user explicitly requests it
 - Never commit secrets (`.env.local`, API keys)
 
+## Pull requests (required)
+
+**Always follow [docs/PR_CONVENTION.md](docs/PR_CONVENTION.md)** — GitHub Flow + Conventional Commits PR titles.
+
+- Base branch: `master`
+- Fill [.github/pull_request_template.md](.github/pull_request_template.md) completely (use `N/A` where needed)
+- PR title uses the same format as commit subjects
+- Only open a PR when the user explicitly requests it
+
 ## Project
 
 Daily US stock market briefing — Next.js 16, Drizzle, Neon, Vercel Cron.
