@@ -12,6 +12,10 @@
 - **Resend** — 이메일 구독
 - **Vercel** — 배포 & Cron (`0 22 * * *` UTC ≈ KST 07:00)
 
+## Contributing
+
+Commit messages follow **[Conventional Commits 1.0.0](https://www.conventionalcommits.org/)** — see [docs/COMMIT_CONVENTION.md](docs/COMMIT_CONVENTION.md).
+
 ## Getting Started
 
 ```bash

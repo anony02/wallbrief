@@ -1,0 +1,36 @@
+---
+description: Conventional Commits 1.0.0 — required format for all git commits
+alwaysApply: true
+---
+
+# Git commit conventions
+
+Before **any** `git commit`, read `docs/COMMIT_CONVENTION.md` and follow it exactly.
+
+## Required format
+
+```
+<type>(<scope>): <description>
+```
+
+- **Types**: `feat` | `fix` | `docs` | `style` | `refactor` | `perf` | `test` | `build` | `ci` | `chore` | `revert`
+- **Scopes**: `web` | `ui` | `api` | `db` | `cron` | `lib` | `deps` | `config`
+- **Subject**: English, imperative, lowercase, no trailing period, ≤72 chars
+- **Breaking**: `type(scope)!:` + footer `BREAKING CHANGE:`
+
+## Examples
+
+```
+feat(ui): add mobile navigation sheet
+fix(web): serve hero image from public folder
+docs: document conventional commit rules
+```
+
+## Rules
+
+- One logical change per commit; do not mix unrelated types
+- Never commit `.env`, secrets, or credentials
+- Only commit when the user explicitly asks (unless they delegated commit workflow)
+- Prefer HEREDOC for multi-line messages on Unix; PowerShell here-string on Windows
+
+Full spec: `docs/COMMIT_CONVENTION.md`
