@@ -122,6 +122,25 @@ Use **annotated tags** (`-a`). Tag name: `v` + semver (e.g. `v1.0.0`).
 
 Vercel deploys from `master` automatically. Verify production after release.
 
+### 6. After `develop` → `master` merge
+
+When production is updated via a **merge commit** PR (#14-style):
+
+1. Confirm Vercel **Production** deployed `master` successfully.
+2. Cut a semver release on `master` (steps 1–4 above) if user-facing commits landed since the last tag.
+3. **Merge `master` back into `develop`** so both branches share the merge commit and release commit:
+
+   ```bash
+   git checkout develop
+   git pull origin develop
+   git merge origin/master
+   git push origin develop
+   ```
+
+4. Smoke-test production (`/`, `/archive`, `/article/…`, cron or wait for schedule).
+
+Skipping step 3 leaves `develop` behind `master` and causes noisy or conflicting release PRs later.
+
 ---
 
 ## Version bump from commits

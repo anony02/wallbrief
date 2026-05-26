@@ -13,6 +13,7 @@ WallBrief는 **GitHub Flow**를 따르며, PR 제목은 **[Conventional Commits 
 3. **`develop`** 로 PR 생성 (일상 통합)
 4. 배포 시 **`develop` → `master`** PR로 프로덕션 반영 (Vercel Production)
 5. CI·셀프 리뷰 후 merge
+6. merge 후 [RELEASE_CONVENTION.md](./RELEASE_CONVENTION.md) — Vercel 확인, semver 태그·GitHub Release, **`master` → `develop` 역머지**
 
 ---
 
