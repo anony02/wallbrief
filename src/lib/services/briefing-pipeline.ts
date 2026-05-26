@@ -1,17 +1,18 @@
-import { eq } from "drizzle-orm";
+import { count, desc, eq, ne } from "drizzle-orm";
 
+import { NEWS_WINDOW_FALLBACK_MS } from "@/lib/briefing-config";
 import { requireDb } from "@/lib/db";
 import { articles, briefings } from "@/lib/db/schema";
 import { hasDatabase } from "@/lib/env";
 import { fetchMarketNews, fetchMarketSnapshot } from "@/lib/services/finnhub";
 import { summarizeNews } from "@/lib/services/openai";
 
-function slugify(text: string) {
-  return text
-    .toLowerCase()
-    .replace(/[^\w\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .slice(0, 80);
+/** ASCII-only slugs avoid URL encoding issues in routes and links. */
+function articleSlugs(briefingDate: string, articleCount: number): string[] {
+  return Array.from(
+    { length: articleCount },
+    (_, index) => `${briefingDate}-${index + 1}`,
+  );
 }
 
 function todayKst(): string {
@@ -20,11 +21,38 @@ function todayKst(): string {
   }).format(new Date());
 }
 
+function fallbackNewsWindowStart(): Date {
+  return new Date(Date.now() - NEWS_WINDOW_FALLBACK_MS);
+}
+
+/** At least 24h of headlines; extend further back if the prior cron was earlier. */
+async function getNewsWindowStart(
+  db: ReturnType<typeof requireDb>,
+  briefingDate: string,
+): Promise<Date> {
+  const minimumStart = fallbackNewsWindowStart();
+
+  const [prior] = await db
+    .select({
+      publishedAt: briefings.publishedAt,
+      createdAt: briefings.createdAt,
+    })
+    .from(briefings)
+    .where(ne(briefings.briefingDate, briefingDate))
+    .orderBy(desc(briefings.briefingDate))
+    .limit(1);
+
+  const anchor = prior?.publishedAt ?? prior?.createdAt;
+  if (!anchor) return minimumStart;
+
+  return anchor < minimumStart ? anchor : minimumStart;
+}
+
 export async function generateDailyBriefing() {
   if (!hasDatabase()) {
     return {
       skipped: true,
-      reason: "DATABASE_URL not set — using mock data on the website",
+      reason: "DATABASE_URL not set",
     };
   }
 
@@ -38,15 +66,44 @@ export async function generateDailyBriefing() {
     .limit(1);
 
   if (existing) {
-    return { skipped: true, reason: "Briefing already exists", date: briefingDate };
+    const [{ value: articleCount }] = await db
+      .select({ value: count() })
+      .from(articles)
+      .where(eq(articles.briefingId, existing.id));
+
+    if (articleCount === 0) {
+      await db.delete(briefings).where(eq(briefings.id, existing.id));
+    } else {
+      return { skipped: true, reason: "Briefing already exists", date: briefingDate };
+    }
   }
 
-  const news = await fetchMarketNews();
+  const windowStart = await getNewsWindowStart(db, briefingDate);
+  let news = await fetchMarketNews(windowStart);
+  let effectiveWindowStart = windowStart;
+
+  if (news.length === 0) {
+    const fallbackStart = fallbackNewsWindowStart();
+    if (fallbackStart.getTime() < windowStart.getTime()) {
+      news = await fetchMarketNews(fallbackStart);
+      effectiveWindowStart = fallbackStart;
+    }
+  }
+
   const marketSnapshot = await fetchMarketSnapshot();
 
-  const generated = await summarizeNews(
-    news.map((n) => ({ headline: n.headline, summary: n.summary })),
+  if (news.length === 0) {
+    throw new Error(
+      `No market news in the briefing window (from ${effectiveWindowStart.toISOString()}). Check FINNHUB_API_KEY and Finnhub API status.`,
+    );
+  }
+
+  console.info(
+    `[briefing] news window from ${effectiveWindowStart.toISOString()} — ${news.length} candidate(s)`,
   );
+
+  const generated = await summarizeNews(news);
+  const slugs = articleSlugs(briefingDate, generated.articles.length);
 
   const [briefing] = await db
     .insert(briefings)
@@ -62,7 +119,7 @@ export async function generateDailyBriefing() {
   await db.insert(articles).values(
     generated.articles.map((article, index) => ({
       briefingId: briefing.id,
-      slug: slugify(article.title) || `article-${index + 1}`,
+      slug: slugs[index]!,
       category: article.category,
       title: article.title,
       excerpt: article.excerpt,
@@ -77,5 +134,7 @@ export async function generateDailyBriefing() {
     created: true,
     date: briefingDate,
     articleCount: generated.articles.length,
+    candidateCount: news.length,
+    windowStart: effectiveWindowStart.toISOString(),
   };
 }
