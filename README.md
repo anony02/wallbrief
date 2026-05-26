@@ -20,6 +20,13 @@ GitHub Flow with **[Conventional Commits 1.0.0](https://www.conventionalcommits.
 - [docs/PR_CONVENTION.md](docs/PR_CONVENTION.md) — pull requests
 - [.github/pull_request_template.md](.github/pull_request_template.md) — PR template
 
+## Operations (무료 티어)
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — 시스템 구성
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — Vercel·Neon·Dependabot
+- [SECURITY.md](SECURITY.md) — 보안 제보
+- **Dependabot:** 주 1회 npm 의존성 업데이트 PR
+
 ## Getting Started
 
 ```bash
