@@ -13,12 +13,3 @@ updates:
     commit-message:
       prefix: chore
       prefix-development: chore
-
-  - package-ecosystem: github-actions
-    directory: /
-    schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 3
-    labels:
-      - type:chore

@@ -24,7 +24,6 @@ WallBrief는 **무료·오픈 도구만**으로 운영하는 개인/소규모 �
 
 - `.env.local`·API 키는 **절대 커밋하지 않습니다** ([`.env.example`](.env.example)만 참고)
 - Vercel·Neon·Resend 대시보드에서만 프로덕션 시크릿 설정
-- CI에는 시크릿을 넣지 않습니다 ([`.github/workflows/ci.yml`](.github/workflows/ci.yml))
 
 ## 응답
 
@@ -33,5 +32,5 @@ WallBrief는 **무료·오픈 도구만**으로 운영하는 개인/소규모 �
 
 ## 의존성
 
-- [Dependabot](https://github.com/dependabot)으로 npm·GitHub Actions 업데이트 PR을 받습니다.
-- merge 전 `CI` 워크플로가 통과해야 합니다 (branch protection 설정 후).
+- [Dependabot](https://github.com/dependabot)으로 npm 업데이트 PR을 받습니다.
+- merge 전 로컬에서 `npm run lint` · `npm run build` 확인을 권장합니다.

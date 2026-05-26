@@ -61,7 +61,6 @@ flowchart LR
 
 - UI 스펙: 루트 `wallbrief.pen` (Pencil)
 
-## CI (무료)
+## 운영
 
-- GitHub Actions: lint + build only — [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
-- 배포·운영: [DEPLOYMENT.md](./DEPLOYMENT.md)
+- 배포·Dependabot: [DEPLOYMENT.md](./DEPLOYMENT.md)
