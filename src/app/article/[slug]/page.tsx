@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -9,20 +8,6 @@ import { Badge } from "@/components/ui/badge";
 import { getArticleBySlug } from "@/lib/data/briefings";
 import { formatBriefingDate, sentimentColor, sentimentLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
-
-const CATEGORY_IMAGES: Record<string, string> = {
-  연준: "https://images.unsplash.com/photo-1621761191319-c6fb62004040?w=1200&q=80",
-  실적: "https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?w=1200&q=80",
-  매크로: "https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?w=1200&q=80",
-  정책: "https://images.unsplash.com/photo-1523292562811-8fa7962a78c8?w=1200&q=80",
-  섹터: "https://images.unsplash.com/photo-1642790106117-e829e14a795f?w=1200&q=80",
-};
-
-const DEFAULT_IMAGE = "https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200&q=80";
-
-function getCategoryImage(category: string): string {
-  return CATEGORY_IMAGES[category] ?? DEFAULT_IMAGE;
-}
 
 export const dynamic = "force-dynamic";
 
@@ -80,16 +65,6 @@ export default async function ArticlePage({ params }: PageProps) {
               {article.title}
             </h1>
             <p className="text-muted-foreground mt-6 text-lg leading-relaxed">{article.excerpt}</p>
-
-            <div className="relative mt-8 h-64 overflow-hidden rounded-md sm:h-72">
-              <Image
-                src={getCategoryImage(article.category)}
-                alt={article.title}
-                fill
-                className="object-cover"
-                sizes="(max-width: 800px) 100vw, 800px"
-              />
-            </div>
 
             <div className="prose prose-neutral dark:prose-invert mt-8 max-w-none">
               {article.body.split("\n").map((paragraph) => (
