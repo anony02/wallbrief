@@ -33,9 +33,10 @@ export const metadata: Metadata = {
   },
   description:
     "하루 1회, 미국 증시의 핵심 뉴스를 AI가 요약해 전달합니다. Fed·실적·빅테크까지 5분이면 충분합니다.",
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  ),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  alternates: {
+    types: { "application/rss+xml": "/feed.xml" },
+  },
 };
 
 export default function RootLayout({
