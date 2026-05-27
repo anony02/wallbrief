@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { APP_VERSION } from "@/lib/version";
 
 export function SiteFooter() {
@@ -9,6 +11,12 @@ export function SiteFooter() {
           <span className="text-muted-foreground/70 ml-2">v{APP_VERSION}</span>
         </p>
         <div className="flex gap-6">
+          <Link href="/terms" className="hover:text-foreground">
+            이용약관
+          </Link>
+          <Link href="/privacy" className="hover:text-foreground">
+            개인정보
+          </Link>
           <a href="mailto:dev4@doublt.com" className="hover:text-foreground">
             문의
           </a>
