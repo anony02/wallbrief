@@ -21,7 +21,7 @@ GitHub Flow with **[Conventional Commits 1.0.0](https://www.conventionalcommits.
 - [docs/RELEASE_CONVENTION.md](docs/RELEASE_CONVENTION.md) — SemVer releases & [CHANGELOG.md](CHANGELOG.md)
 - [.github/pull_request_template.md](.github/pull_request_template.md) — PR template
 
-## Operations (무료 티어)
+## Operations
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — 시스템 구성
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — Vercel·Neon·Dependabot
@@ -63,11 +63,11 @@ src/
 
 ## Pages
 
-| Route | Description |
-|-------|-------------|
-| `/` | 오늘의 브리핑 |
-| `/archive` | 아카이브 |
-| `/article/[slug]` | 뉴스 상세 |
+| Route             | Description   |
+| ----------------- | ------------- |
+| `/`               | 오늘의 브리핑 |
+| `/archive`        | 아카이브      |
+| `/article/[slug]` | 뉴스 상세     |
 
 ## Design
 
