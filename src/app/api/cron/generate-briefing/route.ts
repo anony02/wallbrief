@@ -10,7 +10,7 @@ export async function GET(request: Request) {
   const authHeader = request.headers.get("authorization");
   const secret = env.CRON_SECRET;
 
-  if (secret && authHeader !== `Bearer ${secret}`) {
+  if (!secret || authHeader !== `Bearer ${secret}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -21,8 +21,7 @@ export async function GET(request: Request) {
     console.error("[cron/generate-briefing]", error);
     return NextResponse.json(
       {
-        error:
-          error instanceof Error ? error.message : "Briefing generation failed",
+        error: error instanceof Error ? error.message : "Briefing generation failed",
       },
       { status: 500 },
     );
