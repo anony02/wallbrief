@@ -1,0 +1,50 @@
+name: Improvement
+description: 기존 기능 개선, 리팩터링, 성능 향상을 제안합니다
+title: "[Improvement]: "
+labels: ["type:refactor"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        개선 제안 감사합니다. 아래 항목을 작성해주세요.
+
+  - type: textarea
+    id: current
+    attributes:
+      label: 현재 상태
+      description: 현재 어떻게 동작하고 있는지 설명해주세요.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposed
+    attributes:
+      label: 개선 방향
+      description: 어떻게 개선하면 좋을지 설명해주세요.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: type
+    attributes:
+      label: 개선 유형
+      options:
+        - 리팩터링
+        - 성능 개선
+        - 접근성 (a11y)
+        - 코드 품질
+        - 테스트
+        - 문서
+        - 기타
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: 영역
+      options:
+        - UI/프론트엔드
+        - API
+        - DB/스키마
+        - Cron/파이프라인
+        - 설정/빌드
+        - 기타
