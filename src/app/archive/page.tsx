@@ -14,14 +14,22 @@ import {
   parseArchivePage,
   type ArchiveQuery,
 } from "@/lib/archive";
-import {
-  getBriefingByDate,
-  getLatestBriefing,
-  listArchiveBriefings,
-} from "@/lib/data/briefings";
+import { getBriefingByDate, getLatestBriefing, listArchiveBriefings } from "@/lib/data/briefings";
 
 export const metadata = {
   title: "브리핑 아카이브",
+  description: "지난 WallBrief 브리핑을 날짜별로 확인하세요. 매일 오전 7시(KST)에 업데이트됩니다.",
+  openGraph: {
+    title: "브리핑 아카이브 | WallBrief",
+    description:
+      "지난 WallBrief 브리핑을 날짜별로 확인하세요. 매일 오전 7시(KST)에 업데이트됩니다.",
+  },
+  twitter: {
+    card: "summary" as const,
+    title: "브리핑 아카이브 | WallBrief",
+    description:
+      "지난 WallBrief 브리핑을 날짜별로 확인하세요. 매일 오전 7시(KST)에 업데이트됩니다.",
+  },
 };
 
 type PageProps = {
@@ -52,41 +60,30 @@ export default async function ArchivePage({ searchParams }: PageProps) {
     );
   }
 
-  const today =
-    latest?.briefing.briefingDate ?? archive[0]?.briefingDate ?? "";
+  const today = latest?.briefing.briefingDate ?? archive[0]?.briefingDate ?? "";
 
-  const tickerSource =
-    latest ?? (await getBriefingByDate(archive[0]!.briefingDate));
+  const tickerSource = latest ?? (await getBriefingByDate(archive[0]!.briefingDate));
 
   const filtered = filterArchiveItems(archive, query);
-  const { items, page, totalPages, totalItems } = paginateArchiveItems(
-    filtered,
-    query.page,
-  );
+  const { items, page, totalPages, totalItems } = paginateArchiveItems(filtered, query.page);
 
   return (
     <>
       <SiteHeader active="archive" />
-      {tickerSource && (
-        <MarketTicker indices={tickerSource.briefing.marketSnapshot.indices} />
-      )}
+      {tickerSource && <MarketTicker indices={tickerSource.briefing.marketSnapshot.indices} />}
       <main className="mx-auto max-w-7xl px-6 py-16 lg:px-16">
-        <p className="font-mono text-[11px] tracking-[0.2em] text-[#0066FF]">
-          ARCHIVE
-        </p>
+        <p className="font-mono text-[11px] tracking-[0.2em] text-[#0066FF]">ARCHIVE</p>
         <h1 className="mt-4 font-serif text-5xl font-semibold">브리핑 아카이브</h1>
-        <p className="mt-4 max-w-2xl text-muted-foreground">
+        <p className="text-muted-foreground mt-4 max-w-2xl">
           지난 브리핑을 날짜별로 확인하세요. 매일 오전 7시(KST)에 업데이트됩니다.
         </p>
 
         <ArchiveToolbar query={{ ...query, page }} />
 
         {filtered.length === 0 ? (
-          <div className="mt-12 rounded-md border border-border bg-muted/20 px-6 py-12 text-center">
-            <p className="font-serif text-xl font-semibold">
-              조건에 맞는 브리핑이 없습니다
-            </p>
-            <p className="mt-2 text-sm text-muted-foreground">
+          <div className="border-border bg-muted/20 mt-12 rounded-md border px-6 py-12 text-center">
+            <p className="font-serif text-xl font-semibold">조건에 맞는 브리핑이 없습니다</p>
+            <p className="text-muted-foreground mt-2 text-sm">
               다른 필터를 선택하거나 검색어를 바꿔 보세요.
             </p>
             <Link
@@ -98,15 +95,11 @@ export default async function ArchivePage({ searchParams }: PageProps) {
           </div>
         ) : (
           <>
-            <p className="mt-6 text-sm text-muted-foreground">
+            <p className="text-muted-foreground mt-6 text-sm">
               총 {totalItems}건 · {page}/{totalPages}페이지
             </p>
             <ArchiveList items={items} today={today} />
-            <ArchivePagination
-              query={{ ...query, page }}
-              page={page}
-              totalPages={totalPages}
-            />
+            <ArchivePagination query={{ ...query, page }} page={page} totalPages={totalPages} />
           </>
         )}
       </main>

@@ -5,12 +5,21 @@ import { z } from "zod";
 import { db, requireDb } from "@/lib/db";
 import { subscribers } from "@/lib/db/schema";
 import { env, hasDatabase } from "@/lib/env";
+import { rateLimit } from "@/lib/rate-limit";
 
 const bodySchema = z.object({
   email: z.string().email("올바른 이메일을 입력해주세요."),
 });
 
 export async function POST(request: Request) {
+  const ip = request.headers.get("x-forwarded-for") ?? "unknown";
+  if (!rateLimit(ip).ok) {
+    return NextResponse.json(
+      { error: "요청이 너무 많습니다. 잠시 후 다시 시도해주세요." },
+      { status: 429 },
+    );
+  }
+
   const json = await request.json();
   const parsed = bodySchema.safeParse(json);
 
@@ -52,7 +61,6 @@ export async function POST(request: Request) {
   }
 
   return NextResponse.json({
-    message:
-      "구독 요청이 접수되었습니다. (개발 모드: DATABASE_URL 설정 시 저장됩니다)",
+    message: "구독 요청이 접수되었습니다.",
   });
 }
