@@ -11,7 +11,7 @@ import { formatBriefingDate, sentimentColor, sentimentLabel } from "@/lib/format
 import { cn } from "@/lib/utils";
 
 const CATEGORY_IMAGES: Record<string, string> = {
-  연준: "https://images.unsplash.com/photo-1611324286379-73e4ef5e76d4?w=1200&q=80",
+  연준: "https://images.unsplash.com/photo-1621761191319-c6fb62004040?w=1200&q=80",
   실적: "https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?w=1200&q=80",
   매크로: "https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?w=1200&q=80",
   정책: "https://images.unsplash.com/photo-1523292562811-8fa7962a78c8?w=1200&q=80",
