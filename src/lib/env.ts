@@ -1,24 +1,42 @@
 import { z } from "zod";
 
-const envSchema = z.object({
-  DATABASE_URL: z.string().url().optional(),
+const serverSchema = z.object({
+  DATABASE_URL: z.url().optional(),
   OPENAI_API_KEY: z.string().min(1).optional(),
   FINNHUB_API_KEY: z.string().min(1).optional(),
   RESEND_API_KEY: z.string().min(1).optional(),
-  RESEND_FROM_EMAIL: z.string().email().optional(),
+  RESEND_FROM_EMAIL: z.email().optional(),
   CRON_SECRET: z.string().min(1).optional(),
-  NEXT_PUBLIC_SITE_URL: z.string().url().optional(),
 });
 
-export const env = envSchema.parse({
+const clientSchema = z.object({
+  NEXT_PUBLIC_SITE_URL: z.url().optional(),
+});
+
+const serverResult = serverSchema.safeParse({
   DATABASE_URL: process.env.DATABASE_URL,
   OPENAI_API_KEY: process.env.OPENAI_API_KEY,
   FINNHUB_API_KEY: process.env.FINNHUB_API_KEY,
   RESEND_API_KEY: process.env.RESEND_API_KEY,
   RESEND_FROM_EMAIL: process.env.RESEND_FROM_EMAIL,
   CRON_SECRET: process.env.CRON_SECRET,
+});
+
+const clientResult = clientSchema.safeParse({
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
 });
+
+if (!serverResult.success) {
+  console.warn("⚠ Invalid server env vars:", serverResult.error.flatten().fieldErrors);
+}
+if (!clientResult.success) {
+  console.warn("⚠ Invalid client env vars:", clientResult.error.flatten().fieldErrors);
+}
+
+export const env = {
+  ...(serverResult.success ? serverResult.data : serverSchema.parse({})),
+  ...(clientResult.success ? clientResult.data : clientSchema.parse({})),
+};
 
 export function hasDatabase() {
   return Boolean(env.DATABASE_URL);
