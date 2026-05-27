@@ -102,7 +102,7 @@ PR 제목의 `type`과 `type:*` 라벨은 반드시 일치해야 합니다.
 
 | 방식 | 권장 |
 |------|------|
-| **Squash and merge** | 기본 — `master`에 커밋 1개 |
+| **Squash and merge** | 기본 — `develop`에 커밋 1개 |
 | Rebase and merge | 선형 히스토리 선호 시 |
 
 Squash 시 **PR 제목 = 최종 커밋 제목**이 되도록 제목을 다듬습니다.
