@@ -61,6 +61,6 @@ export async function POST(request: Request) {
   }
 
   return NextResponse.json({
-    message: "구독 요청이 접수되었습니다. (개발 모드: DATABASE_URL 설정 시 저장됩니다)",
+    message: "구독 요청이 접수되었습니다.",
   });
 }
