@@ -9,10 +9,7 @@ import { summarizeNews } from "@/lib/services/openai";
 
 /** ASCII-only slugs avoid URL encoding issues in routes and links. */
 function articleSlugs(briefingDate: string, articleCount: number): string[] {
-  return Array.from(
-    { length: articleCount },
-    (_, index) => `${briefingDate}-${index + 1}`,
-  );
+  return Array.from({ length: articleCount }, (_, index) => `${briefingDate}-${index + 1}`);
 }
 
 function todayKst(): string {
@@ -66,12 +63,12 @@ export async function generateDailyBriefing() {
     .limit(1);
 
   if (existing) {
-    const [{ value: articleCount }] = await db
+    const [row] = await db
       .select({ value: count() })
       .from(articles)
       .where(eq(articles.briefingId, existing.id));
 
-    if (articleCount === 0) {
+    if (row?.value === 0) {
       await db.delete(briefings).where(eq(briefings.id, existing.id));
     } else {
       return { skipped: true, reason: "Briefing already exists", date: briefingDate };
@@ -118,7 +115,7 @@ export async function generateDailyBriefing() {
 
   await db.insert(articles).values(
     generated.articles.map((article, index) => ({
-      briefingId: briefing.id,
+      briefingId: briefing!.id,
       slug: slugs[index]!,
       category: article.category,
       title: article.title,
