@@ -20,7 +20,7 @@ Instructions for **Cursor**, **Claude Code**, **Codex**, **GitHub Copilot**, and
 
 **Always follow [docs/PR_CONVENTION.md](docs/PR_CONVENTION.md)** — GitHub Flow + Conventional Commits PR titles.
 
-- Base branch: `master`
+- Base branch: `develop` (프로덕션 릴리스만 `master`)
 - Fill [.github/pull_request_template.md](.github/pull_request_template.md) completely (use `N/A` where needed)
 - PR title: Conventional Commits format with **Korean** description (`docs: PR 템플릿 추가`)
 - PR body: **Korean** — fill `.github/pull_request_template.md` completely
@@ -50,6 +50,7 @@ Daily US stock market briefing — Next.js 16, Drizzle, Neon, Vercel Cron.
 ## Branches
 
 - `master` — production
+- `develop` — integration (PR base)
 - `design/*`, `feature/*`, `fix/*` — topic branches
 
 <!-- BEGIN:nextjs-agent-rules -->
