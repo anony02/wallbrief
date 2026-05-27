@@ -1,0 +1,56 @@
+name: Feature Request
+description: 새로운 기능을 제안합니다
+title: "[Feature]: "
+labels: ["type:feat"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        기능 제안 감사합니다. 아래 항목을 작성해주세요.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 해결하려는 문제
+      description: 이 기능이 왜 필요한지 설명해주세요.
+      placeholder: "... 할 때 ... 이(가) 불편합니다."
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: 제안하는 해결 방법
+      description: 어떤 방식으로 해결하면 좋을지 설명해주세요.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 고려한 대안
+      description: 다른 해결 방법을 고려했다면 작성해주세요.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: 영역
+      options:
+        - UI/프론트엔드
+        - API
+        - DB/스키마
+        - Cron/파이프라인
+        - SEO/메타데이터
+        - 이메일/구독
+        - 기타
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: 우선순위 (제안)
+      options:
+        - "P0 — 즉시"
+        - "P1 — 높음"
+        - "P2 — 중간"
+        - "P3 — 낮음"
+        - "P4 — 향후"
