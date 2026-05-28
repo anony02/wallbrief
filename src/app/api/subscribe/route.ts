@@ -6,6 +6,7 @@ import { db, requireDb } from "@/lib/db";
 import { subscribers } from "@/lib/db/schema";
 import { env, hasDatabase } from "@/lib/env";
 import { rateLimit } from "@/lib/rate-limit";
+import { WelcomeEmail } from "@/emails/welcome-email";
 
 const bodySchema = z.object({
   email: z.string().email("올바른 이메일을 입력해주세요."),
@@ -47,11 +48,12 @@ export async function POST(request: Request) {
     if (env.RESEND_API_KEY && env.RESEND_FROM_EMAIL) {
       const { Resend } = await import("resend");
       const resend = new Resend(env.RESEND_API_KEY);
+      const siteUrl = env.NEXT_PUBLIC_SITE_URL ?? "https://wallbrief.com";
       await resend.emails.send({
         from: env.RESEND_FROM_EMAIL,
         to: email,
         subject: "WallBrief 구독을 환영합니다",
-        html: `<p>매일 아침 미국 주식 브리핑을 보내드립니다.</p>`,
+        react: WelcomeEmail({ email, siteUrl }),
       });
     }
 

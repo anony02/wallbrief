@@ -19,9 +19,32 @@ export async function generateMetadata({ params }: PageProps) {
   const { slug } = await params;
   const data = await getArticleBySlug(slug);
   if (!data) return { title: "기사를 찾을 수 없습니다" };
+
+  const { article, briefing } = data;
+  const ogParams = new URLSearchParams({
+    title: article.title,
+    subtitle: article.excerpt,
+    category: article.category,
+    date: formatBriefingDate(briefing.briefingDate),
+  });
+  const ogImage = `/api/og?${ogParams.toString()}`;
+
   return {
-    title: data.article.title,
-    description: data.article.excerpt,
+    title: article.title,
+    description: article.excerpt,
+    openGraph: {
+      type: "article",
+      title: article.title,
+      description: article.excerpt,
+      publishedTime: briefing.publishedAt?.toISOString(),
+      images: [{ url: ogImage, width: 1200, height: 630, alt: article.title }],
+    },
+    twitter: {
+      card: "summary_large_image" as const,
+      title: article.title,
+      description: article.excerpt,
+      images: [ogImage],
+    },
   };
 }
 
