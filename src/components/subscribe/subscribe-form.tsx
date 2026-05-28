@@ -14,22 +14,14 @@ import {
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
-type SubscribeDialogProps = {
-  className?: string;
-  triggerLabel?: string;
-  variant?: "default" | "link";
-};
+type SubscribeStatus = "idle" | "loading" | "done" | "error";
 
-export function SubscribeDialog({
-  className,
-  triggerLabel = "이메일 구독",
-  variant = "default",
-}: SubscribeDialogProps) {
+function useSubscribe() {
   const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
+  const [status, setStatus] = useState<SubscribeStatus>("idle");
   const [message, setMessage] = useState("");
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
     setStatus("loading");
     setMessage("");
@@ -50,6 +42,22 @@ export function SubscribeDialog({
       setMessage(err instanceof Error ? err.message : "오류가 발생했습니다.");
     }
   }
+
+  return { email, setEmail, status, message, submit };
+}
+
+type SubscribeDialogProps = {
+  className?: string;
+  triggerLabel?: string;
+  variant?: "default" | "link";
+};
+
+export function SubscribeDialog({
+  className,
+  triggerLabel = "이메일 구독",
+  variant = "default",
+}: SubscribeDialogProps) {
+  const { email, setEmail, status, message, submit } = useSubscribe();
 
   return (
     <Dialog>
@@ -76,7 +84,7 @@ export function SubscribeDialog({
             하루 1회, 미국 증시 핵심 뉴스를 이메일로 받아보세요. 언제든 구독 해지할 수 있습니다.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3 pt-2">
+        <form onSubmit={submit} className="flex flex-col gap-3 pt-2">
           <Input
             type="email"
             placeholder="이메일 주소"
@@ -109,33 +117,10 @@ export function SubscribeDialog({
 }
 
 export function SubscribeInline() {
-  const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
-  const [message, setMessage] = useState("");
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setStatus("loading");
-    setMessage("");
-    try {
-      const res = await fetch("/api/subscribe", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
-      });
-      const data = (await res.json()) as { message?: string; error?: string };
-      if (!res.ok) throw new Error(data.error ?? "구독에 실패했습니다.");
-      setStatus("done");
-      setMessage(data.message ?? "구독이 완료되었습니다.");
-      setEmail("");
-    } catch (err) {
-      setStatus("error");
-      setMessage(err instanceof Error ? err.message : "오류가 발생했습니다.");
-    }
-  }
+  const { email, setEmail, status, message, submit } = useSubscribe();
 
   return (
-    <form onSubmit={handleSubmit} className="flex w-full flex-col gap-3 sm:flex-row sm:items-start">
+    <form onSubmit={submit} className="flex w-full flex-col gap-3 sm:flex-row sm:items-start">
       <div className="flex flex-col gap-2 sm:max-w-xs sm:flex-1">
         <Input
           type="email"

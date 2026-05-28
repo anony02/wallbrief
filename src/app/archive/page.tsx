@@ -8,13 +8,13 @@ import { MarketTicker } from "@/components/layout/market-ticker";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import {
-  filterArchiveItems,
-  paginateArchiveItems,
+  archiveFilterToQuery,
+  ARCHIVE_PAGE_SIZE,
   parseArchiveFilter,
   parseArchivePage,
   type ArchiveQuery,
 } from "@/lib/archive";
-import { getBriefingByDate, getLatestBriefing, listArchiveBriefings } from "@/lib/data/briefings";
+import { getBriefingByDate, getLatestBriefing, listFilteredArchive } from "@/lib/data/briefings";
 
 const ARCHIVE_DESCRIPTION =
   "지난 WallBrief 브리핑을 날짜별로 확인하세요. 매일 오전 7시(KST)에 업데이트됩니다.";
@@ -56,10 +56,21 @@ export default async function ArchivePage({ searchParams }: PageProps) {
     page: parseArchivePage(params.page),
   };
 
-  const latest = await getLatestBriefing();
-  const archive = await listArchiveBriefings();
+  const { year, category } = archiveFilterToQuery(query.filter);
 
-  if (archive.length === 0) {
+  const [latest, filteredPage] = await Promise.all([
+    getLatestBriefing(),
+    listFilteredArchive({
+      year,
+      category,
+      q: query.q,
+      page: query.page,
+      pageSize: ARCHIVE_PAGE_SIZE,
+    }),
+  ]);
+
+  const isUnfiltered = !year && !category && !query.q.trim();
+  if (filteredPage.totalItems === 0 && isUnfiltered && !latest) {
     return (
       <EmptyBriefing
         title="아카이브가 비어 있습니다"
@@ -68,12 +79,13 @@ export default async function ArchivePage({ searchParams }: PageProps) {
     );
   }
 
-  const today = latest?.briefing.briefingDate ?? archive[0]?.briefingDate ?? "";
+  const today = latest?.briefing.briefingDate ?? filteredPage.items[0]?.briefingDate ?? "";
 
-  const tickerSource = latest ?? (await getBriefingByDate(archive[0]!.briefingDate));
+  const tickerSource =
+    latest ??
+    (filteredPage.items[0] ? await getBriefingByDate(filteredPage.items[0].briefingDate) : null);
 
-  const filtered = filterArchiveItems(archive, query);
-  const { items, page, totalPages, totalItems } = paginateArchiveItems(filtered, query.page);
+  const { items, page, totalPages, totalItems } = filteredPage;
 
   return (
     <>
@@ -88,7 +100,7 @@ export default async function ArchivePage({ searchParams }: PageProps) {
 
         <ArchiveToolbar query={{ ...query, page }} />
 
-        {filtered.length === 0 ? (
+        {items.length === 0 ? (
           <div className="border-border bg-muted/20 mt-12 rounded-md border px-6 py-12 text-center">
             <p className="font-serif text-xl font-semibold">조건에 맞는 브리핑이 없습니다</p>
             <p className="text-muted-foreground mt-2 text-sm">

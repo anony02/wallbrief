@@ -4,8 +4,11 @@ import { NEWS_WINDOW_FALLBACK_MS } from "@/lib/briefing-config";
 import { requireDb } from "@/lib/db";
 import { articles, briefings } from "@/lib/db/schema";
 import { hasDatabase } from "@/lib/env";
+import { createLogger } from "@/lib/logger";
 import { fetchMarketNews, fetchMarketSnapshot } from "@/lib/services/finnhub";
 import { summarizeNews } from "@/lib/services/openai";
+
+const log = createLogger("briefing");
 
 /** ASCII-only slugs avoid URL encoding issues in routes and links. */
 function articleSlugs(briefingDate: string, articleCount: number): string[] {
@@ -95,9 +98,10 @@ export async function generateDailyBriefing() {
     );
   }
 
-  console.info(
-    `[briefing] news window from ${effectiveWindowStart.toISOString()} — ${news.length} candidate(s)`,
-  );
+  log.info("news window opened", {
+    windowStart: effectiveWindowStart.toISOString(),
+    candidateCount: news.length,
+  });
 
   const generated = await summarizeNews(news);
   const slugs = articleSlugs(briefingDate, generated.articles.length);
