@@ -16,19 +16,27 @@ import {
 } from "@/lib/archive";
 import { getBriefingByDate, getLatestBriefing, listArchiveBriefings } from "@/lib/data/briefings";
 
+const ARCHIVE_DESCRIPTION =
+  "지난 WallBrief 브리핑을 날짜별로 확인하세요. 매일 오전 7시(KST)에 업데이트됩니다.";
+const ARCHIVE_OG = `/api/og?${new URLSearchParams({
+  title: "브리핑 아카이브",
+  subtitle: ARCHIVE_DESCRIPTION,
+  category: "ARCHIVE",
+}).toString()}`;
+
 export const metadata = {
   title: "브리핑 아카이브",
-  description: "지난 WallBrief 브리핑을 날짜별로 확인하세요. 매일 오전 7시(KST)에 업데이트됩니다.",
+  description: ARCHIVE_DESCRIPTION,
   openGraph: {
     title: "브리핑 아카이브 | WallBrief",
-    description:
-      "지난 WallBrief 브리핑을 날짜별로 확인하세요. 매일 오전 7시(KST)에 업데이트됩니다.",
+    description: ARCHIVE_DESCRIPTION,
+    images: [{ url: ARCHIVE_OG, width: 1200, height: 630, alt: "브리핑 아카이브" }],
   },
   twitter: {
-    card: "summary" as const,
+    card: "summary_large_image" as const,
     title: "브리핑 아카이브 | WallBrief",
-    description:
-      "지난 WallBrief 브리핑을 날짜별로 확인하세요. 매일 오전 7시(KST)에 업데이트됩니다.",
+    description: ARCHIVE_DESCRIPTION,
+    images: [ARCHIVE_OG],
   },
 };
 
