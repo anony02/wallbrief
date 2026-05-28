@@ -24,6 +24,8 @@ export const subscriberFrequencyEnum = pgEnum("subscriber_frequency", [
   "weekly",
 ]);
 
+export const cronStatusEnum = pgEnum("cron_status", ["success", "failure", "skipped"]);
+
 export type SubscriberFrequency = (typeof subscriberFrequencyEnum.enumValues)[number];
 
 export type SubscriberPreferences = {
@@ -116,6 +118,18 @@ export type RelatedTicker = {
   positive: boolean;
 };
 
+export const cronRuns = pgTable("cron_runs", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  job: text("job").notNull(),
+  status: cronStatusEnum("status").notNull(),
+  startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
+  finishedAt: timestamp("finished_at", { withTimezone: true }).notNull(),
+  durationMs: integer("duration_ms").notNull(),
+  result: jsonb("result").$type<Record<string, unknown>>(),
+  error: text("error"),
+});
+
 export type Briefing = typeof briefings.$inferSelect;
 export type Article = typeof articles.$inferSelect;
 export type Subscriber = typeof subscribers.$inferSelect;
+export type CronRun = typeof cronRuns.$inferSelect;

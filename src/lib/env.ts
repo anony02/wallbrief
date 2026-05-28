@@ -11,6 +11,7 @@ const serverSchema = z.object({
   RESEND_API_KEY: z.string().min(1).optional(),
   RESEND_FROM_EMAIL: z.email().optional(),
   CRON_SECRET: z.string().min(1).optional(),
+  ADMIN_TOKEN: z.string().min(1).optional(),
 });
 
 const clientSchema = z.object({
@@ -24,6 +25,7 @@ const serverResult = serverSchema.safeParse({
   RESEND_API_KEY: process.env.RESEND_API_KEY,
   RESEND_FROM_EMAIL: process.env.RESEND_FROM_EMAIL,
   CRON_SECRET: process.env.CRON_SECRET,
+  ADMIN_TOKEN: process.env.ADMIN_TOKEN,
 });
 
 const clientResult = clientSchema.safeParse({
