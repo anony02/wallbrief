@@ -1,6 +1,9 @@
 import { NEWS_CANDIDATE_CAP } from "@/lib/briefing-config";
 import { env } from "@/lib/env";
 import type { MarketIndex, MarketSnapshot, SectorSnapshot } from "@/lib/db/schema";
+import { createLogger } from "@/lib/logger";
+
+const log = createLogger("finnhub");
 
 /** ETF proxies — Finnhub free tier often rejects index tickers (^GSPC, etc.). */
 const INDEX_SYMBOLS = [
@@ -49,7 +52,7 @@ function placeholderIndex(name: string): MarketIndex {
 
 function parseQuote(name: string, symbol: string, data: unknown): MarketIndex | null {
   if (!data || typeof data !== "object") {
-    console.warn("[finnhub] invalid quote response", { symbol });
+    log.warn("invalid quote response", { symbol });
     return null;
   }
 
@@ -57,14 +60,14 @@ function parseQuote(name: string, symbol: string, data: unknown): MarketIndex | 
   const price = quote.c;
 
   if (typeof price !== "number" || !Number.isFinite(price) || price <= 0) {
-    console.warn("[finnhub] missing or zero price", { symbol, c: quote.c });
+    log.warn("missing or zero price", { symbol, c: quote.c });
     return null;
   }
 
   const value = price.toLocaleString("en-US", { maximumFractionDigits: 2 });
 
   if (typeof quote.dp !== "number" || !Number.isFinite(quote.dp)) {
-    console.warn("[finnhub] missing percent change", { symbol });
+    log.warn("missing percent change", { symbol });
     return { name, value, change: "—", positive: true };
   }
 
@@ -95,10 +98,7 @@ export async function fetchMarketSnapshot(): Promise<MarketSnapshot> {
 
       const res = await fetch(url.toString(), { next: { revalidate: 300 } });
       if (!res.ok) {
-        console.warn("[finnhub] quote request failed", {
-          symbol: item.symbol,
-          status: res.status,
-        });
+        log.warn("quote request failed", { symbol: item.symbol, status: res.status });
         indices.push(placeholderIndex(item.name));
         continue;
       }
@@ -107,10 +107,7 @@ export async function fetchMarketSnapshot(): Promise<MarketSnapshot> {
       const parsed = parseQuote(item.name, item.symbol, data);
       indices.push(parsed ?? placeholderIndex(item.name));
     } catch (error) {
-      console.warn("[finnhub] quote fetch error", {
-        symbol: item.symbol,
-        error: error instanceof Error ? error.message : error,
-      });
+      log.warn("quote fetch error", { symbol: item.symbol, error });
       indices.push(placeholderIndex(item.name));
     }
   }
@@ -176,7 +173,7 @@ export async function fetchMarketNews(
     .sort((a, b) => b.datetime - a.datetime);
 
   if (inWindow.length > cap) {
-    console.info(`[finnhub] ${inWindow.length} articles in window; using newest ${cap}`);
+    log.info("trimming news window", { available: inWindow.length, used: cap });
   }
 
   return inWindow.slice(0, cap).map((item) => ({

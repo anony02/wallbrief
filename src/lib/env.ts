@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+import { createLogger } from "./logger";
+
+const log = createLogger("env");
+
 const serverSchema = z.object({
   DATABASE_URL: z.url().optional(),
   OPENAI_API_KEY: z.string().min(1).optional(),
@@ -27,10 +31,14 @@ const clientResult = clientSchema.safeParse({
 });
 
 if (!serverResult.success) {
-  console.warn("⚠ Invalid server env vars:", serverResult.error.flatten().fieldErrors);
+  log.warn("invalid server env vars", {
+    fieldErrors: serverResult.error.flatten().fieldErrors,
+  });
 }
 if (!clientResult.success) {
-  console.warn("⚠ Invalid client env vars:", clientResult.error.flatten().fieldErrors);
+  log.warn("invalid client env vars", {
+    fieldErrors: clientResult.error.flatten().fieldErrors,
+  });
 }
 
 export const env = {

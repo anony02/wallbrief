@@ -1,14 +1,6 @@
-import type { ArchiveListItem } from "@/lib/data/briefings";
-
 export const ARCHIVE_PAGE_SIZE = 10;
 
-export const ARCHIVE_FILTERS = [
-  "전체",
-  "2026",
-  "2025",
-  "매크로",
-  "실적",
-] as const;
+export const ARCHIVE_FILTERS = ["전체", "2026", "2025", "매크로", "실적"] as const;
 
 export type ArchiveFilter = (typeof ARCHIVE_FILTERS)[number];
 
@@ -47,55 +39,20 @@ export function buildArchiveHref(query: ArchiveQuery): string {
   return qs ? `/archive?${qs}` : "/archive";
 }
 
-export function filterArchiveItems(
-  items: ArchiveListItem[],
-  { filter, q }: Pick<ArchiveQuery, "filter" | "q">,
-): ArchiveListItem[] {
-  let result = items;
-
-  if (filter === "2026" || filter === "2025") {
-    result = result.filter((item) => item.briefingDate.startsWith(filter));
-  } else if (filter === "매크로" || filter === "실적") {
-    result = result.filter(
-      (item) =>
-        item.tags.some((tag) => tag.includes(filter)) ||
-        item.summary.includes(filter),
-    );
-  }
-
-  const query = q.trim().toLowerCase();
-  if (!query) return result;
-
-  return result.filter(
-    (item) =>
-      item.summary.toLowerCase().includes(query) ||
-      item.headline.toLowerCase().includes(query) ||
-      item.briefingDate.includes(query) ||
-      item.tags.some((tag) => tag.toLowerCase().includes(query)),
-  );
+/**
+ * Splits the ArchiveFilter UI value into DB-friendly fields.
+ * Year filters narrow by date range; category filters match tags or summary.
+ */
+export function archiveFilterToQuery(filter: ArchiveFilter): {
+  year?: string;
+  category?: string;
+} {
+  if (filter === "2026" || filter === "2025") return { year: filter };
+  if (filter === "매크로" || filter === "실적") return { category: filter };
+  return {};
 }
 
-export function paginateArchiveItems(
-  items: ArchiveListItem[],
-  page: number,
-) {
-  const totalItems = items.length;
-  const totalPages = Math.max(1, Math.ceil(totalItems / ARCHIVE_PAGE_SIZE));
-  const safePage = Math.min(Math.max(1, page), totalPages);
-  const start = (safePage - 1) * ARCHIVE_PAGE_SIZE;
-
-  return {
-    items: items.slice(start, start + ARCHIVE_PAGE_SIZE),
-    page: safePage,
-    totalPages,
-    totalItems,
-  };
-}
-
-export function getPaginationRange(
-  current: number,
-  total: number,
-): Array<number | "ellipsis"> {
+export function getPaginationRange(current: number, total: number): Array<number | "ellipsis"> {
   if (total <= 1) return [];
 
   if (total <= 7) {
