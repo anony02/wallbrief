@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const dbStub = {
   select: vi.fn(),
   insert: vi.fn(),
+  update: vi.fn(),
 };
 
 vi.mock("@/lib/db", () => ({
@@ -39,13 +40,17 @@ describe("POST /api/subscribe", () => {
   beforeEach(() => {
     dbStub.select.mockReset();
     dbStub.insert.mockReset();
-    // default: existing-subscriber probe returns empty, insert is a no-op
+    dbStub.update.mockReset();
+    // default: existing-subscriber probe returns empty, insert/update are no-ops
     dbStub.select.mockReturnValue({
       from: () => ({
         where: () => ({ limit: async () => [] }),
       }),
     });
     dbStub.insert.mockReturnValue({ values: async () => undefined });
+    dbStub.update.mockReturnValue({
+      set: () => ({ where: async () => undefined }),
+    });
   });
 
   afterEach(() => {
@@ -60,20 +65,21 @@ describe("POST /api/subscribe", () => {
     expect(body.error).toBeTruthy();
   });
 
-  it("creates a new subscriber and returns 200", async () => {
+  it("creates a new pending subscriber and prompts confirmation", async () => {
     const POST = await freshPost();
     const res = await POST(makeRequest({ email: "user@example.com" }, "10.0.0.2"));
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body.message).toMatch(/구독/);
+    expect(body.message).toMatch(/확인 이메일/);
     expect(dbStub.insert).toHaveBeenCalledTimes(1);
+    expect(dbStub.update).not.toHaveBeenCalled();
   });
 
-  it("does not re-insert an existing subscriber but still returns success", async () => {
+  it("regenerates a token when the subscriber exists but is not active", async () => {
     dbStub.select.mockReturnValue({
       from: () => ({
         where: () => ({
-          limit: async () => [{ id: "existing", email: "user@example.com" }],
+          limit: async () => [{ id: "existing", email: "user@example.com", status: "pending" }],
         }),
       }),
     });
@@ -81,6 +87,24 @@ describe("POST /api/subscribe", () => {
     const res = await POST(makeRequest({ email: "user@example.com" }, "10.0.0.3"));
     expect(res.status).toBe(200);
     expect(dbStub.insert).not.toHaveBeenCalled();
+    expect(dbStub.update).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns idempotent success without touching the row for active subscribers", async () => {
+    dbStub.select.mockReturnValue({
+      from: () => ({
+        where: () => ({
+          limit: async () => [{ id: "existing", email: "user@example.com", status: "active" }],
+        }),
+      }),
+    });
+    const POST = await freshPost();
+    const res = await POST(makeRequest({ email: "user@example.com" }, "10.0.0.4"));
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.message).toMatch(/이미 구독/);
+    expect(dbStub.insert).not.toHaveBeenCalled();
+    expect(dbStub.update).not.toHaveBeenCalled();
   });
 
   it("rate-limits a single IP after the burst threshold", async () => {
