@@ -35,7 +35,7 @@ function useSubscribe() {
       const data = (await res.json()) as { message?: string; error?: string };
       if (!res.ok) throw new Error(data.error ?? "구독에 실패했습니다.");
       setStatus("done");
-      setMessage(data.message ?? "구독이 완료되었습니다.");
+      setMessage(data.message ?? "확인 이메일을 발송했습니다. 메일함을 확인해 주세요.");
       setEmail("");
     } catch (err) {
       setStatus("error");

@@ -10,13 +10,10 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
-export const sentimentEnum = pgEnum("sentiment", [
-  "positive",
-  "neutral",
-  "negative",
-]);
+export const sentimentEnum = pgEnum("sentiment", ["positive", "neutral", "negative"]);
 
 export const subscriberStatusEnum = pgEnum("subscriber_status", [
+  "pending",
   "active",
   "unsubscribed",
 ]);
@@ -30,9 +27,7 @@ export const briefings = pgTable(
     marketSnapshot: jsonb("market_snapshot").$type<MarketSnapshot>().notNull(),
     tags: text("tags").array().notNull().default([]),
     publishedAt: timestamp("published_at", { withTimezone: true }),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .defaultNow()
-      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [uniqueIndex("briefings_date_idx").on(table.briefingDate)],
 );
@@ -50,13 +45,8 @@ export const articles = pgTable("articles", {
   sentiment: sentimentEnum("sentiment").notNull().default("neutral"),
   sortOrder: integer("sort_order").notNull().default(0),
   keyTakeaways: text("key_takeaways").array().notNull().default([]),
-  relatedTickers: jsonb("related_tickers")
-    .$type<RelatedTicker[]>()
-    .notNull()
-    .default([]),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .defaultNow()
-    .notNull(),
+  relatedTickers: jsonb("related_tickers").$type<RelatedTicker[]>().notNull().default([]),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
 export const subscribers = pgTable(
@@ -64,12 +54,16 @@ export const subscribers = pgTable(
   {
     id: uuid("id").defaultRandom().primaryKey(),
     email: text("email").notNull(),
-    status: subscriberStatusEnum("status").notNull().default("active"),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .defaultNow()
-      .notNull(),
+    status: subscriberStatusEnum("status").notNull().default("pending"),
+    confirmationToken: text("confirmation_token"),
+    confirmationSentAt: timestamp("confirmation_sent_at", { withTimezone: true }),
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
-  (table) => [uniqueIndex("subscribers_email_idx").on(table.email)],
+  (table) => [
+    uniqueIndex("subscribers_email_idx").on(table.email),
+    uniqueIndex("subscribers_confirmation_token_idx").on(table.confirmationToken),
+  ],
 );
 
 export type MarketIndex = {

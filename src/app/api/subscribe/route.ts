@@ -1,3 +1,5 @@
+import { randomBytes } from "node:crypto";
+
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -6,11 +8,29 @@ import { db, requireDb } from "@/lib/db";
 import { subscribers } from "@/lib/db/schema";
 import { env, hasDatabase } from "@/lib/env";
 import { rateLimit } from "@/lib/rate-limit";
-import { WelcomeEmail } from "@/emails/welcome-email";
+import { ConfirmEmail } from "@/emails/confirm-email";
 
 const bodySchema = z.object({
   email: z.string().email("올바른 이메일을 입력해주세요."),
 });
+
+function newToken() {
+  return randomBytes(32).toString("base64url");
+}
+
+async function sendConfirmEmail(email: string, token: string) {
+  if (!env.RESEND_API_KEY || !env.RESEND_FROM_EMAIL) return;
+  const siteUrl = env.NEXT_PUBLIC_SITE_URL ?? "https://wallbrief.com";
+  const confirmUrl = `${siteUrl}/api/subscribe/confirm?token=${token}`;
+  const { Resend } = await import("resend");
+  const resend = new Resend(env.RESEND_API_KEY);
+  await resend.emails.send({
+    from: env.RESEND_FROM_EMAIL,
+    to: email,
+    subject: "WallBrief 구독 확인",
+    react: ConfirmEmail({ email, confirmUrl }),
+  });
+}
 
 export async function POST(request: Request) {
   const ip = request.headers.get("x-forwarded-for") ?? "unknown";
@@ -35,30 +55,44 @@ export async function POST(request: Request) {
 
   if (hasDatabase() && db) {
     const database = requireDb();
-    const existing = await database
+    const [existing] = await database
       .select()
       .from(subscribers)
       .where(eq(subscribers.email, email))
       .limit(1);
 
-    if (existing.length === 0) {
-      await database.insert(subscribers).values({ email });
-    }
-
-    if (env.RESEND_API_KEY && env.RESEND_FROM_EMAIL) {
-      const { Resend } = await import("resend");
-      const resend = new Resend(env.RESEND_API_KEY);
-      const siteUrl = env.NEXT_PUBLIC_SITE_URL ?? "https://wallbrief.com";
-      await resend.emails.send({
-        from: env.RESEND_FROM_EMAIL,
-        to: email,
-        subject: "WallBrief 구독을 환영합니다",
-        react: WelcomeEmail({ email, siteUrl }),
+    if (existing?.status === "active") {
+      return NextResponse.json({
+        message: "이미 구독 중인 이메일입니다.",
       });
     }
 
+    const token = newToken();
+    const now = new Date();
+
+    if (existing) {
+      await database
+        .update(subscribers)
+        .set({
+          status: "pending",
+          confirmationToken: token,
+          confirmationSentAt: now,
+          confirmedAt: null,
+        })
+        .where(eq(subscribers.id, existing.id));
+    } else {
+      await database.insert(subscribers).values({
+        email,
+        status: "pending",
+        confirmationToken: token,
+        confirmationSentAt: now,
+      });
+    }
+
+    await sendConfirmEmail(email, token);
+
     return NextResponse.json({
-      message: "구독이 완료되었습니다. 내일 아침 첫 브리핑을 보내드릴게요.",
+      message: "확인 이메일을 발송했습니다. 메일함에서 구독 확인 버튼을 눌러주세요.",
     });
   }
 
