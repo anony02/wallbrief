@@ -26,16 +26,38 @@ const ibmPlexMono = IBM_Plex_Mono({
   display: "swap",
 });
 
+const SITE_DESCRIPTION =
+  "하루 1회, 미국 증시의 핵심 뉴스를 AI가 요약해 전달합니다. Fed·실적·빅테크까지 5분이면 충분합니다.";
+
 export const metadata: Metadata = {
   title: {
     default: "WallBrief — 오늘의 미국 주식 브리핑",
     template: "%s | WallBrief",
   },
-  description:
-    "하루 1회, 미국 증시의 핵심 뉴스를 AI가 요약해 전달합니다. Fed·실적·빅테크까지 5분이면 충분합니다.",
+  description: SITE_DESCRIPTION,
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   alternates: {
     types: { "application/rss+xml": "/feed.xml" },
+  },
+  openGraph: {
+    type: "website",
+    siteName: "WallBrief",
+    title: "WallBrief — 오늘의 미국 주식 브리핑",
+    description: SITE_DESCRIPTION,
+    images: [
+      {
+        url: "/api/og",
+        width: 1200,
+        height: 630,
+        alt: "WallBrief — 오늘의 미국 주식 브리핑",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "WallBrief — 오늘의 미국 주식 브리핑",
+    description: SITE_DESCRIPTION,
+    images: ["/api/og"],
   },
 };
 
