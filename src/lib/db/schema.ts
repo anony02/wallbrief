@@ -18,6 +18,24 @@ export const subscriberStatusEnum = pgEnum("subscriber_status", [
   "unsubscribed",
 ]);
 
+export const subscriberFrequencyEnum = pgEnum("subscriber_frequency", [
+  "daily",
+  "weekdays",
+  "weekly",
+]);
+
+export type SubscriberFrequency = (typeof subscriberFrequencyEnum.enumValues)[number];
+
+export type SubscriberPreferences = {
+  categories: string[];
+  frequency: SubscriberFrequency;
+};
+
+export const DEFAULT_SUBSCRIBER_PREFERENCES: SubscriberPreferences = {
+  categories: [],
+  frequency: "daily",
+};
+
 export const briefings = pgTable(
   "briefings",
   {
@@ -58,11 +76,17 @@ export const subscribers = pgTable(
     confirmationToken: text("confirmation_token"),
     confirmationSentAt: timestamp("confirmation_sent_at", { withTimezone: true }),
     confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+    manageToken: text("manage_token"),
+    preferences: jsonb("preferences")
+      .$type<SubscriberPreferences>()
+      .notNull()
+      .default(DEFAULT_SUBSCRIBER_PREFERENCES),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [
     uniqueIndex("subscribers_email_idx").on(table.email),
     uniqueIndex("subscribers_confirmation_token_idx").on(table.confirmationToken),
+    uniqueIndex("subscribers_manage_token_idx").on(table.manageToken),
   ],
 );
 
@@ -94,3 +118,4 @@ export type RelatedTicker = {
 
 export type Briefing = typeof briefings.$inferSelect;
 export type Article = typeof articles.$inferSelect;
+export type Subscriber = typeof subscribers.$inferSelect;

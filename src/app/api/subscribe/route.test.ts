@@ -66,6 +66,12 @@ describe("POST /api/subscribe", () => {
   });
 
   it("creates a new pending subscriber and prompts confirmation", async () => {
+    type Inserted = {
+      manageToken?: string;
+      preferences?: { categories: string[]; frequency: string };
+    };
+    const valuesSpy = vi.fn(async (_row: Inserted) => undefined);
+    dbStub.insert.mockReturnValue({ values: valuesSpy });
     const POST = await freshPost();
     const res = await POST(makeRequest({ email: "user@example.com" }, "10.0.0.2"));
     expect(res.status).toBe(200);
@@ -73,6 +79,40 @@ describe("POST /api/subscribe", () => {
     expect(body.message).toMatch(/확인 이메일/);
     expect(dbStub.insert).toHaveBeenCalledTimes(1);
     expect(dbStub.update).not.toHaveBeenCalled();
+    const inserted = valuesSpy.mock.calls[0]![0];
+    expect(inserted.manageToken).toBeTruthy();
+    expect(inserted.preferences).toEqual({ categories: [], frequency: "daily" });
+  });
+
+  it("rejects invalid preferences payloads with 400", async () => {
+    const POST = await freshPost();
+    const res = await POST(
+      makeRequest(
+        { email: "user@example.com", preferences: { frequency: "bogus", categories: [] } },
+        "10.0.0.7",
+      ),
+    );
+    expect(res.status).toBe(400);
+  });
+
+  it("persists supplied preferences on a fresh subscription", async () => {
+    type Inserted = { preferences: { categories: string[]; frequency: string } };
+    const valuesSpy = vi.fn(async (_row: Inserted) => undefined);
+    dbStub.insert.mockReturnValue({ values: valuesSpy });
+    const POST = await freshPost();
+    const res = await POST(
+      makeRequest(
+        {
+          email: "user@example.com",
+          preferences: { categories: ["Tech", "tech", "finance"], frequency: "weekdays" },
+        },
+        "10.0.0.8",
+      ),
+    );
+    expect(res.status).toBe(200);
+    const inserted = valuesSpy.mock.calls[0]![0];
+    expect(inserted.preferences.frequency).toBe("weekdays");
+    expect(inserted.preferences.categories.sort()).toEqual(["finance", "tech"]);
   });
 
   it("regenerates a token when the subscriber exists but is not active", async () => {

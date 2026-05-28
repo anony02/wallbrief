@@ -16,9 +16,10 @@ import {
 type ConfirmEmailProps = {
   email: string;
   confirmUrl: string;
+  manageUrl?: string;
 };
 
-export function ConfirmEmail({ email, confirmUrl }: ConfirmEmailProps) {
+export function ConfirmEmail({ email, confirmUrl, manageUrl }: ConfirmEmailProps) {
   return (
     <Html lang="ko">
       <Head />
@@ -63,6 +64,18 @@ export function ConfirmEmail({ email, confirmUrl }: ConfirmEmailProps) {
             </Section>
 
             <Hr className="my-8 border-neutral-200" />
+
+            {manageUrl && (
+              <Section>
+                <Text className="text-xs leading-relaxed text-neutral-500">
+                  관심 카테고리·수신 빈도는{" "}
+                  <Link href={manageUrl} className="text-neutral-600 underline">
+                    환경설정 페이지
+                  </Link>
+                  에서 언제든지 바꿀 수 있습니다.
+                </Text>
+              </Section>
+            )}
 
             <Section>
               <Text className="text-xs leading-relaxed text-neutral-500">
