@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 import { ArchiveList } from "@/components/archive/archive-list";
 import { ArchivePagination } from "@/components/archive/archive-pagination";
@@ -42,6 +43,7 @@ export const metadata = {
 
 type PageProps = {
   searchParams: Promise<{
+    date?: string;
     filter?: string;
     q?: string;
     page?: string;
@@ -50,6 +52,11 @@ type PageProps = {
 
 export default async function ArchivePage({ searchParams }: PageProps) {
   const params = await searchParams;
+
+  if (params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date)) {
+    redirect(`/archive/${params.date}`);
+  }
+
   const query: ArchiveQuery = {
     filter: parseArchiveFilter(params.filter),
     q: params.q ?? "",
