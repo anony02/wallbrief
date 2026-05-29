@@ -98,17 +98,54 @@ describe("summarizeNews", () => {
     );
   });
 
-  it("propagates schema errors when the article count is wrong", async () => {
+  it("retries when the article count is wrong and succeeds on the second attempt", async () => {
     process.env.OPENAI_API_KEY = "sk-test";
     vi.resetModules();
     const { summarizeNews } = await import("./openai");
 
-    createMock.mockResolvedValueOnce({
+    createMock
+      .mockResolvedValueOnce({
+        choices: [
+          {
+            message: {
+              content: JSON.stringify(buildGeneratedJson(BRIEFING_ARTICLE_COUNT - 1)),
+            },
+          },
+        ],
+      })
+      .mockResolvedValueOnce({
+        choices: [
+          {
+            message: {
+              content: JSON.stringify(buildGeneratedJson(BRIEFING_ARTICLE_COUNT)),
+            },
+          },
+        ],
+      });
+
+    const result = await summarizeNews(buildNews(BRIEFING_ARTICLE_COUNT));
+    expect(result.articles).toHaveLength(BRIEFING_ARTICLE_COUNT);
+    expect(createMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("fails with a clear message after repeated invalid article counts", async () => {
+    process.env.OPENAI_API_KEY = "sk-test";
+    vi.resetModules();
+    const { summarizeNews } = await import("./openai");
+
+    createMock.mockResolvedValue({
       choices: [
-        { message: { content: JSON.stringify(buildGeneratedJson(BRIEFING_ARTICLE_COUNT - 1)) } },
+        {
+          message: {
+            content: JSON.stringify(buildGeneratedJson(BRIEFING_ARTICLE_COUNT - 2)),
+          },
+        },
       ],
     });
 
-    await expect(summarizeNews(buildNews(BRIEFING_ARTICLE_COUNT))).rejects.toThrow();
+    await expect(summarizeNews(buildNews(BRIEFING_ARTICLE_COUNT))).rejects.toThrow(
+      /invalid briefing after 3 attempts.*last articles count: 8/,
+    );
+    expect(createMock).toHaveBeenCalledTimes(3);
   });
 });
