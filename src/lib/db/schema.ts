@@ -26,6 +26,8 @@ export const subscriberFrequencyEnum = pgEnum("subscriber_frequency", [
 
 export const cronStatusEnum = pgEnum("cron_status", ["success", "failure", "skipped"]);
 
+export const sendStatusEnum = pgEnum("send_status", ["sent", "failed", "skipped"]);
+
 export type SubscriberFrequency = (typeof subscriberFrequencyEnum.enumValues)[number];
 
 export type SubscriberPreferences = {
@@ -129,7 +131,33 @@ export const cronRuns = pgTable("cron_runs", {
   error: text("error"),
 });
 
+/**
+ * One row per (subscriber, briefing) delivery attempt. The unique index makes the
+ * send cron idempotent: a re-run skips subscribers already marked `sent` and may
+ * retry a prior `failed` row via upsert.
+ */
+export const subscriberBriefingSends = pgTable(
+  "subscriber_briefing_sends",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    subscriberId: uuid("subscriber_id")
+      .notNull()
+      .references(() => subscribers.id, { onDelete: "cascade" }),
+    briefingId: uuid("briefing_id")
+      .notNull()
+      .references(() => briefings.id, { onDelete: "cascade" }),
+    status: sendStatusEnum("status").notNull(),
+    articleCount: integer("article_count").notNull().default(0),
+    error: text("error"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("subscriber_briefing_sends_idx").on(table.subscriberId, table.briefingId),
+  ],
+);
+
 export type Briefing = typeof briefings.$inferSelect;
 export type Article = typeof articles.$inferSelect;
 export type Subscriber = typeof subscribers.$inferSelect;
 export type CronRun = typeof cronRuns.$inferSelect;
+export type SubscriberBriefingSend = typeof subscriberBriefingSends.$inferSelect;

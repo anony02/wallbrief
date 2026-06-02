@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- briefing send pipeline: `/api/cron/send-briefing` cron delivers the daily briefing to active subscribers via Resend, honoring `preferences.frequency` (daily/weekdays/weekly, KST) and `preferences.categories` (#54)
+- `daily-briefing.tsx` React Email template with manage and one-click unsubscribe links (#54)
+- `subscriber_briefing_sends` table for per-subscriber delivery idempotency, retry, and audit (#54)
+
+### Changed
+
+- unsubscribe now uses the per-subscriber `manage_token` instead of a plaintext email, preventing anyone from unsubscribing others; adds RFC 8058 one-click support (#54)
+
 ## [1.1.0] - 2026-05-27
 
 Production update after `develop` → `master` (#14). Real-data-only briefing, expanded cron pipeline, archive UX, and mobile ticker fixes.
