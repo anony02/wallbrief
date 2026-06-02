@@ -27,12 +27,15 @@ async function sendConfirmEmail(email: string, token: string, manageToken: strin
   const manageUrl = `${siteUrl}/preferences?token=${manageToken}`;
   const { Resend } = await import("resend");
   const resend = new Resend(env.RESEND_API_KEY);
-  await resend.emails.send({
+  const { error } = await resend.emails.send({
     from: env.RESEND_FROM_EMAIL,
     to: email,
     subject: "WallBrief 구독 확인",
     react: ConfirmEmail({ email, confirmUrl, manageUrl }),
   });
+  if (error) {
+    throw new Error(typeof error === "string" ? error : (error.message ?? "Resend send failed"));
+  }
 }
 
 export async function POST(request: Request) {
@@ -98,7 +101,15 @@ export async function POST(request: Request) {
       });
     }
 
-    await sendConfirmEmail(email, token, manageToken);
+    try {
+      await sendConfirmEmail(email, token, manageToken);
+    } catch (error) {
+      console.error("Failed to send confirmation email", error);
+      return NextResponse.json(
+        { error: "확인 이메일 발송에 실패했습니다. 잠시 후 다시 시도해주세요." },
+        { status: 502 },
+      );
+    }
 
     return NextResponse.json({
       message: "확인 이메일을 발송했습니다. 메일함에서 구독 확인 버튼을 눌러주세요.",
