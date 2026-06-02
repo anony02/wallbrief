@@ -1,6 +1,7 @@
 import { count, desc, eq, ne } from "drizzle-orm";
 
 import { NEWS_WINDOW_FALLBACK_MS } from "@/lib/briefing-config";
+import { todayKst } from "@/lib/date";
 import { requireDb } from "@/lib/db";
 import { articles, briefings } from "@/lib/db/schema";
 import { hasDatabase } from "@/lib/env";
@@ -13,12 +14,6 @@ const log = createLogger("briefing");
 /** ASCII-only slugs avoid URL encoding issues in routes and links. */
 function articleSlugs(briefingDate: string, articleCount: number): string[] {
   return Array.from({ length: articleCount }, (_, index) => `${briefingDate}-${index + 1}`);
-}
-
-function todayKst(): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Seoul",
-  }).format(new Date());
 }
 
 function fallbackNewsWindowStart(): Date {
