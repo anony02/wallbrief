@@ -7,15 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-06-02
+
+Second production release since `1.1.0` — full subscriber lifecycle (double opt-in, preferences, email delivery), admin monitoring, and SEO/accessibility hardening.
+
 ### Added
 
 - briefing send pipeline: `/api/cron/send-briefing` cron delivers the daily briefing to active subscribers via Resend, honoring `preferences.frequency` (daily/weekdays/weekly, KST) and `preferences.categories` (#54)
-- `daily-briefing.tsx` React Email template with manage and one-click unsubscribe links (#54)
-- `subscriber_briefing_sends` table for per-subscriber delivery idempotency, retry, and audit (#54)
+- `daily-briefing.tsx` React Email template and `subscriber_briefing_sends` delivery log for idempotency, retry, and audit (#54)
+- double opt-in subscription flow with email confirmation (#51)
+- subscriber preferences for categories and delivery frequency (#53)
+- admin dashboard for subscriber, email, and cron monitoring (#55)
+- archive briefing detail page by date (#58)
+- live market snapshot polling every 5 minutes during US market hours (#52)
+- dynamic OG images and React Email templates (#49)
+- sitemap, robots.txt, and RSS feed (#46)
+- rate limiting, sector data, subscription management, and richer metadata (#45)
 
 ### Changed
 
 - unsubscribe now uses the per-subscriber `manage_token` instead of a plaintext email, preventing anyone from unsubscribing others; adds RFC 8058 one-click support (#54)
+- article pages switch to ISR for fresher reads (#46)
+- accessibility: aria-label, aria-current, and role improvements (#47)
+
+### Fixed
+
+- retry OpenAI briefing generation when the article count is invalid (#57)
+- P0 fixes: error page, footer, subscribe form, and image cleanup (#44)
+
+### Security
+
+- add CSP and X-Frame-Options security headers (#48)
 
 ## [1.1.0] - 2026-05-27
 
