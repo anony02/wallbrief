@@ -1,12 +1,24 @@
 import { NEWS_CANDIDATE_CAP } from "@/lib/briefing-config";
 import { env } from "@/lib/env";
-import type { MarketIndex, MarketSnapshot } from "@/lib/db/schema";
+import type { MarketIndex, MarketSnapshot, SectorSnapshot } from "@/lib/db/schema";
+import { createLogger } from "@/lib/logger";
+
+const log = createLogger("finnhub");
 
 /** ETF proxies — Finnhub free tier often rejects index tickers (^GSPC, etc.). */
 const INDEX_SYMBOLS = [
   { name: "S&P 500", symbol: "SPY" },
   { name: "NASDAQ", symbol: "QQQ" },
   { name: "DOW", symbol: "DIA" },
+] as const;
+
+const SECTOR_ETFS = [
+  { name: "기술", ticker: "XLK" },
+  { name: "헬스케어", ticker: "XLV" },
+  { name: "금융", ticker: "XLF" },
+  { name: "에너지", ticker: "XLE" },
+  { name: "산업재", ticker: "XLI" },
+  { name: "소비재", ticker: "XLY" },
 ] as const;
 
 type QuoteResponse = {
@@ -40,7 +52,7 @@ function placeholderIndex(name: string): MarketIndex {
 
 function parseQuote(name: string, symbol: string, data: unknown): MarketIndex | null {
   if (!data || typeof data !== "object") {
-    console.warn("[finnhub] invalid quote response", { symbol });
+    log.warn("invalid quote response", { symbol });
     return null;
   }
 
@@ -48,14 +60,14 @@ function parseQuote(name: string, symbol: string, data: unknown): MarketIndex | 
   const price = quote.c;
 
   if (typeof price !== "number" || !Number.isFinite(price) || price <= 0) {
-    console.warn("[finnhub] missing or zero price", { symbol, c: quote.c });
+    log.warn("missing or zero price", { symbol, c: quote.c });
     return null;
   }
 
   const value = price.toLocaleString("en-US", { maximumFractionDigits: 2 });
 
   if (typeof quote.dp !== "number" || !Number.isFinite(quote.dp)) {
-    console.warn("[finnhub] missing percent change", { symbol });
+    log.warn("missing percent change", { symbol });
     return { name, value, change: "—", positive: true };
   }
 
@@ -86,10 +98,7 @@ export async function fetchMarketSnapshot(): Promise<MarketSnapshot> {
 
       const res = await fetch(url.toString(), { next: { revalidate: 300 } });
       if (!res.ok) {
-        console.warn("[finnhub] quote request failed", {
-          symbol: item.symbol,
-          status: res.status,
-        });
+        log.warn("quote request failed", { symbol: item.symbol, status: res.status });
         indices.push(placeholderIndex(item.name));
         continue;
       }
@@ -98,18 +107,39 @@ export async function fetchMarketSnapshot(): Promise<MarketSnapshot> {
       const parsed = parseQuote(item.name, item.symbol, data);
       indices.push(parsed ?? placeholderIndex(item.name));
     } catch (error) {
-      console.warn("[finnhub] quote fetch error", {
-        symbol: item.symbol,
-        error: error instanceof Error ? error.message : error,
-      });
+      log.warn("quote fetch error", { symbol: item.symbol, error });
       indices.push(placeholderIndex(item.name));
     }
   }
 
-  return {
-    indices,
-    sectors: [],
-  };
+  const sectors: SectorSnapshot[] = [];
+
+  for (const etf of SECTOR_ETFS) {
+    try {
+      const url = new URL("https://finnhub.io/api/v1/quote");
+      url.searchParams.set("symbol", etf.ticker);
+      url.searchParams.set("token", env.FINNHUB_API_KEY);
+
+      const res = await fetch(url.toString(), { next: { revalidate: 300 } });
+      if (!res.ok) continue;
+
+      const data = (res as Response).json ? await res.json() : null;
+      const quote = data as QuoteResponse;
+
+      if (typeof quote?.dp === "number" && Number.isFinite(quote.dp)) {
+        sectors.push({
+          name: etf.name,
+          ticker: etf.ticker,
+          change: `${quote.dp >= 0 ? "+" : ""}${quote.dp.toFixed(2)}%`,
+          positive: quote.dp >= 0,
+        });
+      }
+    } catch {
+      // skip failed sector fetch
+    }
+  }
+
+  return { indices, sectors };
 }
 
 export async function fetchMarketNews(
@@ -143,9 +173,7 @@ export async function fetchMarketNews(
     .sort((a, b) => b.datetime - a.datetime);
 
   if (inWindow.length > cap) {
-    console.info(
-      `[finnhub] ${inWindow.length} articles in window; using newest ${cap}`,
-    );
+    log.info("trimming news window", { available: inWindow.length, used: cap });
   }
 
   return inWindow.slice(0, cap).map((item) => ({

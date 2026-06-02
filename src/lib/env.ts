@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+import { createLogger } from "./logger";
+
+const log = createLogger("env");
+
 const serverSchema = z.object({
   DATABASE_URL: z.url().optional(),
   OPENAI_API_KEY: z.string().min(1).optional(),
@@ -7,6 +11,7 @@ const serverSchema = z.object({
   RESEND_API_KEY: z.string().min(1).optional(),
   RESEND_FROM_EMAIL: z.email().optional(),
   CRON_SECRET: z.string().min(1).optional(),
+  ADMIN_TOKEN: z.string().min(1).optional(),
 });
 
 const clientSchema = z.object({
@@ -20,6 +25,7 @@ const serverResult = serverSchema.safeParse({
   RESEND_API_KEY: process.env.RESEND_API_KEY,
   RESEND_FROM_EMAIL: process.env.RESEND_FROM_EMAIL,
   CRON_SECRET: process.env.CRON_SECRET,
+  ADMIN_TOKEN: process.env.ADMIN_TOKEN,
 });
 
 const clientResult = clientSchema.safeParse({
@@ -27,10 +33,14 @@ const clientResult = clientSchema.safeParse({
 });
 
 if (!serverResult.success) {
-  console.warn("⚠ Invalid server env vars:", serverResult.error.flatten().fieldErrors);
+  log.warn("invalid server env vars", {
+    fieldErrors: serverResult.error.flatten().fieldErrors,
+  });
 }
 if (!clientResult.success) {
-  console.warn("⚠ Invalid client env vars:", clientResult.error.flatten().fieldErrors);
+  log.warn("invalid client env vars", {
+    fieldErrors: clientResult.error.flatten().fieldErrors,
+  });
 }
 
 export const env = {

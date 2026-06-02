@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -7,14 +6,10 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { Badge } from "@/components/ui/badge";
 import { getArticleBySlug } from "@/lib/data/briefings";
-import {
-  formatBriefingDate,
-  sentimentColor,
-  sentimentLabel,
-} from "@/lib/format";
+import { formatBriefingDate, sentimentColor, sentimentLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600;
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -24,9 +19,32 @@ export async function generateMetadata({ params }: PageProps) {
   const { slug } = await params;
   const data = await getArticleBySlug(slug);
   if (!data) return { title: "기사를 찾을 수 없습니다" };
+
+  const { article, briefing } = data;
+  const ogParams = new URLSearchParams({
+    title: article.title,
+    subtitle: article.excerpt,
+    category: article.category,
+    date: formatBriefingDate(briefing.briefingDate),
+  });
+  const ogImage = `/api/og?${ogParams.toString()}`;
+
   return {
-    title: data.article.title,
-    description: data.article.excerpt,
+    title: article.title,
+    description: article.excerpt,
+    openGraph: {
+      type: "article",
+      title: article.title,
+      description: article.excerpt,
+      publishedTime: briefing.publishedAt?.toISOString(),
+      images: [{ url: ogImage, width: 1200, height: 630, alt: article.title }],
+    },
+    twitter: {
+      card: "summary_large_image" as const,
+      title: article.title,
+      description: article.excerpt,
+      images: [ogImage],
+    },
   };
 }
 
@@ -58,41 +76,24 @@ export default async function ArticlePage({ params }: PageProps) {
               <Badge variant="secondary" className="font-mono text-[11px]">
                 {article.category}
               </Badge>
-              <span
-                className={cn(
-                  "font-mono text-[11px]",
-                  sentimentColor(article.sentiment),
-                )}
-              >
+              <span className={cn("font-mono text-[11px]", sentimentColor(article.sentiment))}>
                 {sentimentLabel(article.sentiment)}
               </span>
-              <span className="font-mono text-[11px] text-muted-foreground">
+              <span className="text-muted-foreground font-mono text-[11px]">
                 {formatBriefingDate(briefing.briefingDate)} · 3분 읽기
               </span>
             </div>
 
-            <h1 className="mt-6 font-serif text-4xl font-semibold leading-tight sm:text-5xl">
+            <h1 className="mt-6 font-serif text-4xl leading-tight font-semibold sm:text-5xl">
               {article.title}
             </h1>
-            <p className="mt-6 text-lg leading-relaxed text-muted-foreground">
-              {article.excerpt}
-            </p>
+            <p className="text-muted-foreground mt-6 text-lg leading-relaxed">{article.excerpt}</p>
 
-            <div className="relative mt-8 h-64 overflow-hidden rounded-md sm:h-72">
-              <Image
-                src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200&q=80"
-                alt=""
-                fill
-                className="object-cover"
-                sizes="(max-width: 800px) 100vw, 800px"
-              />
-            </div>
-
-            <div className="prose prose-neutral mt-8 max-w-none dark:prose-invert">
+            <div className="prose prose-neutral dark:prose-invert mt-8 max-w-none">
               {article.body.split("\n").map((paragraph) => (
                 <p
                   key={paragraph.slice(0, 32)}
-                  className="mb-5 text-base leading-7 text-foreground/90"
+                  className="text-foreground/90 mb-5 text-base leading-7"
                 >
                   {paragraph}
                 </p>
@@ -100,8 +101,8 @@ export default async function ArticlePage({ params }: PageProps) {
             </div>
 
             {article.keyTakeaways.length > 0 && (
-              <div className="mt-10 rounded-md border border-border bg-muted/30 p-6">
-                <p className="font-mono text-[10px] tracking-[0.2em] text-muted-foreground">
+              <div className="border-border bg-muted/30 mt-10 rounded-md border p-6">
+                <p className="text-muted-foreground font-mono text-[10px] tracking-[0.2em]">
                   KEY TAKEAWAYS
                 </p>
                 <ul className="mt-4 space-y-3">
@@ -117,19 +118,16 @@ export default async function ArticlePage({ params }: PageProps) {
           </article>
 
           <aside className="space-y-6">
-            <div className="rounded-md border border-border bg-muted/20 p-6">
+            <div className="border-border bg-muted/20 rounded-md border p-6">
               <h2 className="font-serif text-xl font-semibold">관련 뉴스</h2>
-              <ul className="mt-4 divide-y divide-border">
+              <ul className="divide-border mt-4 divide-y">
                 {related.map((item) => (
                   <li key={item.id} className="py-4 first:pt-0">
-                    <Link
-                      href={`/article/${item.slug}`}
-                      className="group block"
-                    >
-                      <span className="font-mono text-[9px] text-muted-foreground">
+                    <Link href={`/article/${item.slug}`} className="group block">
+                      <span className="text-muted-foreground font-mono text-[9px]">
                         {item.category}
                       </span>
-                      <p className="mt-1 text-sm font-medium leading-snug group-hover:text-[#0066FF]">
+                      <p className="mt-1 text-sm leading-snug font-medium group-hover:text-[#0066FF]">
                         {item.title}
                       </p>
                     </Link>
@@ -145,18 +143,11 @@ export default async function ArticlePage({ params }: PageProps) {
                 </p>
                 <ul className="mt-4 space-y-3">
                   {tickers.map((t) => (
-                    <li
-                      key={t.symbol}
-                      className="flex items-center justify-between text-sm"
-                    >
+                    <li key={t.symbol} className="flex items-center justify-between text-sm">
                       <span className="font-mono font-semibold">{t.symbol}</span>
                       <div className="flex gap-3 font-mono text-xs">
                         <span className="text-neutral-400">{t.price}</span>
-                        <span
-                          className={
-                            t.positive ? "text-emerald-400" : "text-red-400"
-                          }
-                        >
+                        <span className={t.positive ? "text-emerald-400" : "text-red-400"}>
                           {t.change}
                         </span>
                       </div>
@@ -172,22 +163,18 @@ export default async function ArticlePage({ params }: PageProps) {
           {prev && (
             <Link
               href={`/article/${prev.slug}`}
-              className="rounded-md border border-border bg-muted/20 p-5 transition-colors hover:bg-muted/40"
+              className="border-border bg-muted/20 hover:bg-muted/40 rounded-md border p-5 transition-colors"
             >
-              <p className="font-mono text-[10px] text-muted-foreground">
-                ← 이전
-              </p>
+              <p className="text-muted-foreground font-mono text-[10px]">← 이전</p>
               <p className="mt-2 font-medium">{prev.title}</p>
             </Link>
           )}
           {next && (
             <Link
               href={`/article/${next.slug}`}
-              className="rounded-md border border-border bg-muted/20 p-5 text-right transition-colors hover:bg-muted/40"
+              className="border-border bg-muted/20 hover:bg-muted/40 rounded-md border p-5 text-right transition-colors"
             >
-              <p className="font-mono text-[10px] text-muted-foreground">
-                다음 →
-              </p>
+              <p className="text-muted-foreground font-mono text-[10px]">다음 →</p>
               <p className="mt-2 font-medium">{next.title}</p>
             </Link>
           )}

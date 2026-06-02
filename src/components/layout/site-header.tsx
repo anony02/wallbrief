@@ -18,25 +18,32 @@ type SiteHeaderProps = {
 
 export function SiteHeader({ briefingDate, active = "home" }: SiteHeaderProps) {
   return (
-    <header className="border-b border-border bg-background">
+    <header className="border-border bg-background border-b">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:h-[72px] sm:px-6 lg:px-16">
         <div className="flex items-center gap-6 sm:gap-10">
           <Link
             href="/"
-            className="font-serif text-2xl font-semibold tracking-tight text-foreground sm:text-[28px]"
+            aria-label="WallBrief 홈으로 이동"
+            className="text-foreground font-serif text-2xl font-semibold tracking-tight sm:text-[28px]"
           >
             WallBrief
           </Link>
-          <nav className="hidden items-center gap-8 md:flex">
+          <nav aria-label="메인 메뉴" className="hidden items-center gap-8 md:flex">
             {navItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={
+                  (active === "home" && item.href === "/") ||
+                  (active === "archive" && item.href === "/archive")
+                    ? "page"
+                    : undefined
+                }
                 className={cn(
-                  "text-sm transition-colors hover:text-foreground",
+                  "hover:text-foreground text-sm transition-colors",
                   (active === "home" && item.href === "/") ||
                     (active === "archive" && item.href === "/archive")
-                    ? "font-semibold text-foreground"
+                    ? "text-foreground font-semibold"
                     : "text-muted-foreground",
                 )}
               >
@@ -48,7 +55,7 @@ export function SiteHeader({ briefingDate, active = "home" }: SiteHeaderProps) {
         </div>
         <div className="flex items-center gap-2 sm:gap-3">
           {briefingDate && (
-            <span className="hidden font-mono text-xs tracking-wide text-muted-foreground lg:inline">
+            <span className="text-muted-foreground hidden font-mono text-xs tracking-wide lg:inline">
               {formatBriefingDate(briefingDate)}
             </span>
           )}
