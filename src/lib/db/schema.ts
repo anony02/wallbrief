@@ -26,6 +26,8 @@ export const subscriberFrequencyEnum = pgEnum("subscriber_frequency", [
 
 export const cronStatusEnum = pgEnum("cron_status", ["success", "failure", "skipped"]);
 
+export const debateSideEnum = pgEnum("debate_side", ["bull", "bear"]);
+
 export const sendStatusEnum = pgEnum("send_status", ["sent", "failed", "skipped"]);
 
 export type SubscriberFrequency = (typeof subscriberFrequencyEnum.enumValues)[number];
@@ -156,8 +158,53 @@ export const subscriberBriefingSends = pgTable(
   ],
 );
 
+/**
+ * One Bull vs Bear debate per day. The unique index on `debate_date` keeps the
+ * generate-debate cron idempotent (a re-run for the same day is skipped).
+ */
+export const debates = pgTable(
+  "debates",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    debateDate: date("debate_date").notNull(),
+    topic: text("topic").notNull(),
+    context: text("context").notNull(),
+    bullArgument: text("bull_argument").notNull(),
+    bearArgument: text("bear_argument").notNull(),
+    bullPoints: text("bull_points").array().notNull().default([]),
+    bearPoints: text("bear_points").array().notNull().default([]),
+    tags: text("tags").array().notNull().default([]),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [uniqueIndex("debates_date_idx").on(table.debateDate)],
+);
+
+/**
+ * One vote per (debate, voter). `voterKey` is an anonymous cookie id; the unique
+ * index enforces one vote per reader per debate. Tallies are derived by counting
+ * rows here, so there are no denormalized counters to keep in sync.
+ */
+export const debateVotes = pgTable(
+  "debate_votes",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    debateId: uuid("debate_id")
+      .notNull()
+      .references(() => debates.id, { onDelete: "cascade" }),
+    side: debateSideEnum("side").notNull(),
+    voterKey: text("voter_key").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [uniqueIndex("debate_votes_idx").on(table.debateId, table.voterKey)],
+);
+
+export type DebateSide = (typeof debateSideEnum.enumValues)[number];
+
 export type Briefing = typeof briefings.$inferSelect;
 export type Article = typeof articles.$inferSelect;
 export type Subscriber = typeof subscribers.$inferSelect;
 export type CronRun = typeof cronRuns.$inferSelect;
 export type SubscriberBriefingSend = typeof subscriberBriefingSends.$inferSelect;
+export type Debate = typeof debates.$inferSelect;
+export type DebateVote = typeof debateVotes.$inferSelect;

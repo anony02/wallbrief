@@ -7,13 +7,14 @@ import { formatBriefingDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const navItems = [
-  { href: "/", label: "오늘의 브리핑" },
-  { href: "/archive", label: "아카이브" },
+  { href: "/", label: "오늘의 브리핑", key: "home" },
+  { href: "/archive", label: "아카이브", key: "archive" },
+  { href: "/debate", label: "토론", key: "debate" },
 ] as const;
 
 type SiteHeaderProps = {
   briefingDate?: string;
-  active?: "home" | "archive" | "article";
+  active?: "home" | "archive" | "article" | "debate";
 };
 
 export function SiteHeader({ briefingDate, active = "home" }: SiteHeaderProps) {
@@ -33,18 +34,10 @@ export function SiteHeader({ briefingDate, active = "home" }: SiteHeaderProps) {
               <Link
                 key={item.href}
                 href={item.href}
-                aria-current={
-                  (active === "home" && item.href === "/") ||
-                  (active === "archive" && item.href === "/archive")
-                    ? "page"
-                    : undefined
-                }
+                aria-current={active === item.key ? "page" : undefined}
                 className={cn(
                   "hover:text-foreground text-sm transition-colors",
-                  (active === "home" && item.href === "/") ||
-                    (active === "archive" && item.href === "/archive")
-                    ? "text-foreground font-semibold"
-                    : "text-muted-foreground",
+                  active === item.key ? "text-foreground font-semibold" : "text-muted-foreground",
                 )}
               >
                 {item.label}
