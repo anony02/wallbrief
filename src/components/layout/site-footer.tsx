@@ -17,7 +17,7 @@ export function SiteFooter() {
           <Link href="/privacy" className="hover:text-foreground">
             개인정보
           </Link>
-          <a href="mailto:dev4@doublt.com" className="hover:text-foreground">
+          <a href="mailto:calzip.contact@gmail.com" className="hover:text-foreground">
             문의
           </a>
         </div>
