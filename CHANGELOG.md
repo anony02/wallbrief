@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-06-09
+
+### Fixed
+
+- update contact email to `calzip.contact@gmail.com` in footer, privacy policy, and terms pages (#72)
+
 ## [1.3.0] - 2026-06-09
 
 Third production release since `1.2.0` — AI-driven daily market signals (Fear & Greed sentiment, Bull vs Bear debate) and an earnings/FOMC calendar on the home page and in the email.
