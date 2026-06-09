@@ -199,6 +199,27 @@ export const debateVotes = pgTable(
   (table) => [uniqueIndex("debate_votes_idx").on(table.debateId, table.voterKey)],
 );
 
+/**
+ * One AI market-sentiment reading per day. `score` is a 0 (극도의 공포) to
+ * 100 (극도의 탐욕) Fear & Greed gauge derived from the day's headlines. The unique index on
+ * `sentiment_date` keeps the generate-sentiment cron idempotent (a re-run for the
+ * same day is skipped), and the accumulating rows power the 30-day trend.
+ */
+export const marketSentiments = pgTable(
+  "market_sentiments",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    sentimentDate: date("sentiment_date").notNull(),
+    score: integer("score").notNull(),
+    summary: text("summary").notNull(),
+    drivers: text("drivers").array().notNull().default([]),
+    headlineCount: integer("headline_count").notNull().default(0),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [uniqueIndex("market_sentiments_date_idx").on(table.sentimentDate)],
+);
+
 export type DebateSide = (typeof debateSideEnum.enumValues)[number];
 
 export type Briefing = typeof briefings.$inferSelect;
@@ -208,3 +229,4 @@ export type CronRun = typeof cronRuns.$inferSelect;
 export type SubscriberBriefingSend = typeof subscriberBriefingSends.$inferSelect;
 export type Debate = typeof debates.$inferSelect;
 export type DebateVote = typeof debateVotes.$inferSelect;
+export type MarketSentiment = typeof marketSentiments.$inferSelect;
