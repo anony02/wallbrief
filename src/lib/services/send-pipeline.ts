@@ -13,7 +13,15 @@ import { env, hasDatabase } from "@/lib/env";
 import { formatBriefingDate } from "@/lib/format";
 import { createLogger } from "@/lib/logger";
 import { isFrequencyDueOn, kstDateString, selectArticlesForCategories } from "@/lib/send-schedule";
-import { DailyBriefing } from "@/emails/daily-briefing";
+import {
+  formatEpsEstimate,
+  formatEventDate,
+  formatRevenueEstimate,
+  getUpcomingMarketEvents,
+  sessionLabel,
+  type MarketEvent,
+} from "@/lib/services/calendar";
+import { DailyBriefing, type DailyBriefingEvent } from "@/emails/daily-briefing";
 
 const log = createLogger("send-briefing");
 
@@ -38,10 +46,26 @@ async function sleep(ms: number) {
   await new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+/** Flatten a market event into the preformatted shape the email renders. */
+function toEmailEvent(event: MarketEvent): DailyBriefingEvent {
+  const eps = formatEpsEstimate(event.epsEstimate);
+  const revenue = formatRevenueEstimate(event.revenueEstimate);
+  const estimate = [eps && `EPS ${eps}`, revenue && `매출 ${revenue}`].filter(Boolean).join(" · ");
+
+  return {
+    date: formatEventDate(event.date),
+    label: event.type === "fomc" ? event.label : `${event.symbol} 실적`,
+    isFomc: event.type === "fomc",
+    session: sessionLabel(event.session),
+    estimate: estimate || null,
+  };
+}
+
 async function deliver(
   subscriber: Subscriber,
   briefing: Briefing,
   articles: Article[],
+  events: DailyBriefingEvent[],
 ): Promise<void> {
   const { Resend } = await import("resend");
   const resend = new Resend(env.RESEND_API_KEY!);
@@ -72,6 +96,7 @@ async function deliver(
         title: a.title,
         excerpt: a.excerpt,
       })),
+      events,
       briefingUrl,
       articleUrl: (slug) => `${base}/article/${slug}`,
       manageUrl,
@@ -94,11 +119,12 @@ async function deliverWithRetry(
   subscriber: Subscriber,
   briefing: Briefing,
   articles: Article[],
+  events: DailyBriefingEvent[],
 ): Promise<void> {
   let lastError: unknown;
   for (let attempt = 1; attempt <= MAX_SEND_ATTEMPTS; attempt++) {
     try {
-      await deliver(subscriber, briefing, articles);
+      await deliver(subscriber, briefing, articles, events);
       return;
     } catch (error) {
       lastError = error;
@@ -132,6 +158,9 @@ export async function sendDailyBriefing(options?: { now?: Date }): Promise<SendB
     return { skipped: true, reason: "No briefing for today", date: briefingDate };
   }
   const { briefing, articles } = briefingData;
+
+  // Fetched once per run, shared across all recipients (calendar is identical for everyone).
+  const events = (await getUpcomingMarketEvents({ from: now })).map(toEmailEvent);
 
   const activeSubscribers = await db
     .select()
@@ -171,7 +200,7 @@ export async function sendDailyBriefing(options?: { now?: Date }): Promise<SendB
     let errorMessage: string | null = null;
 
     try {
-      await deliverWithRetry(subscriber, briefing, selected);
+      await deliverWithRetry(subscriber, briefing, selected, events);
       sent++;
     } catch (error) {
       status = "failed";

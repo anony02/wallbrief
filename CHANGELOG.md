@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-06-09
+
+Third production release since `1.2.0` — AI-driven daily market signals (Fear & Greed sentiment, Bull vs Bear debate) and an earnings/FOMC calendar on the home page and in the email.
+
+### Added
+
+- AI 시장 감정 인덱스: `/api/cron/generate-sentiment` cron scores the day's headlines on the 0–100 Fear & Greed scale (0 극도의 공포, 50 중립, 100 극도의 탐욕) via OpenAI, surfaced on the home page as a gauge plus a 30-day trend that accumulates over time (#69)
+- 어닝/FOMC 캘린더: this week's watchlist earnings (with consensus EPS/revenue estimates) and FOMC decision dates surfaced as a home-page widget and a daily email section, served from Finnhub's free-tier `/calendar/earnings` plus an embedded FOMC schedule (`/api/calendar`) (#70)
+- Bull vs Bear daily debate: `/api/cron/generate-debate` cron generates opposing bull and bear takes on the day's market via OpenAI, with reader voting (`/api/debate/vote`) and a per-date archive page (#63)
+
+### Fixed
+
+- surface confirmation email send failures instead of silently swallowing them during subscription (#62)
+
 ## [1.2.0] - 2026-06-02
 
 Second production release since `1.1.0` — full subscriber lifecycle (double opt-in, preferences, email delivery), admin monitoring, and SEO/accessibility hardening.

@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
+import type { Metadata } from "next";
 
 type Status = "success" | "already" | "invalid" | "unavailable";
 
@@ -40,7 +41,7 @@ type PageProps = {
   searchParams: Promise<{ status?: string }>;
 };
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "구독 확인",
   description: "WallBrief 이메일 구독 확인 결과 페이지입니다.",
   robots: { index: false, follow: false },
@@ -60,6 +61,7 @@ export default async function ConfirmedPage({ searchParams }: PageProps) {
 
         <div className="mt-8 flex flex-col items-center gap-3">
           <Button
+            nativeButton={false}
             render={<Link href="/">메인으로</Link>}
             className="bg-[#0066FF] hover:bg-[#0052cc]"
           />

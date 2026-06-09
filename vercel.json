@@ -5,6 +5,14 @@
       "schedule": "0 22 * * *"
     },
     {
+      "path": "/api/cron/generate-debate",
+      "schedule": "30 22 * * *"
+    },
+    {
+      "path": "/api/cron/generate-sentiment",
+      "schedule": "45 22 * * *"
+    },
+    {
       "path": "/api/cron/send-briefing",
       "schedule": "0 23 * * *"
     }
