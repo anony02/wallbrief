@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - AI 시장 감정 인덱스: `/api/cron/generate-sentiment` cron scores the day's headlines on the 0–100 Fear & Greed scale (0 극도의 공포, 50 중립, 100 극도의 탐욕) via OpenAI, surfaced on the home page as a gauge plus a 30-day trend that accumulates over time
+- 어닝/FOMC 캘린더: this week's watchlist earnings (with consensus EPS/revenue estimates) and FOMC decision dates surfaced as a home-page widget and a daily email section, served from Finnhub's free-tier `/calendar/earnings` plus an embedded FOMC schedule (`/api/calendar`)
 
 ## [1.2.0] - 2026-06-02
 
