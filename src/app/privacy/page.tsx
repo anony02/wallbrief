@@ -55,8 +55,11 @@ export default function PrivacyPage() {
               <li>언제든 구독을 해지하여 개인정보 삭제를 요청할 수 있습니다.</li>
               <li>
                 개인정보 관련 문의:{" "}
-                <a href="mailto:dev4@doublt.com" className="text-[#0066FF] hover:underline">
-                  dev4@doublt.com
+                <a
+                  href="mailto:calzip.contact@gmail.com"
+                  className="text-[#0066FF] hover:underline"
+                >
+                  calzip.contact@gmail.com
                 </a>
               </li>
             </ul>

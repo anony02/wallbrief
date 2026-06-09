@@ -61,8 +61,8 @@ export default function TermsPage() {
             <h2 className="font-semibold">6. 문의</h2>
             <p className="mt-2">
               서비스 관련 문의:{" "}
-              <a href="mailto:dev4@doublt.com" className="text-[#0066FF] hover:underline">
-                dev4@doublt.com
+              <a href="mailto:calzip.contact@gmail.com" className="text-[#0066FF] hover:underline">
+                calzip.contact@gmail.com
               </a>
             </p>
           </section>
