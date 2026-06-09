@@ -24,11 +24,24 @@ export type DailyBriefingArticle = {
   excerpt: string;
 };
 
+export type DailyBriefingEvent = {
+  /** Display date, e.g. "6/16 (화)". */
+  date: string;
+  /** Ticker or macro event name. */
+  label: string;
+  isFomc: boolean;
+  /** "장전"/"장후"/"장중" or null. */
+  session: string | null;
+  /** Preformatted consensus estimate, e.g. "EPS $1.23 · 매출 $88.5B", or null. */
+  estimate: string | null;
+};
+
 export type DailyBriefingProps = {
   formattedDate: string;
   summary: string;
   indices: MarketIndex[];
   articles: DailyBriefingArticle[];
+  events: DailyBriefingEvent[];
   briefingUrl: string;
   articleUrl: (slug: string) => string;
   manageUrl: string;
@@ -40,6 +53,7 @@ export function DailyBriefing({
   summary,
   indices,
   articles,
+  events,
   briefingUrl,
   articleUrl,
   manageUrl,
@@ -84,6 +98,36 @@ export function DailyBriefing({
                     </Column>
                   ))}
                 </Row>
+              </Section>
+            )}
+
+            {events.length > 0 && (
+              <Section className="mt-6 rounded-md border border-neutral-200 p-4">
+                <Text className="m-0 mb-3 font-mono text-[11px] tracking-[0.2em] text-[#0066FF]">
+                  이번 주 일정
+                </Text>
+                {events.map((event, index) => (
+                  <Row key={index} className={index > 0 ? "mt-2" : undefined}>
+                    <Column className="w-20 align-top">
+                      <Text className="m-0 font-mono text-xs text-neutral-500">{event.date}</Text>
+                    </Column>
+                    <Column className="align-top">
+                      <Text
+                        className={`m-0 text-sm ${
+                          event.isFomc ? "font-semibold text-amber-600" : "text-neutral-800"
+                        }`}
+                      >
+                        {event.label}
+                        {event.session ? ` · ${event.session}` : ""}
+                      </Text>
+                      {event.estimate && (
+                        <Text className="m-0 font-mono text-xs text-neutral-500">
+                          {event.estimate}
+                        </Text>
+                      )}
+                    </Column>
+                  </Row>
+                ))}
               </Section>
             )}
 

@@ -66,6 +66,22 @@ async function main(recipient: string, key: string, sender: string) {
           excerpt: "데이터센터 매출이 전년 대비 두 자릿수 성장했습니다.",
         },
       ],
+      events: [
+        {
+          date: "6/17 (수)",
+          label: "FOMC 정례회의 · 기준금리 결정",
+          isFomc: true,
+          session: null,
+          estimate: null,
+        },
+        {
+          date: "6/16 (화)",
+          label: "AAPL 실적",
+          isFomc: false,
+          session: "장후",
+          estimate: "EPS $1.50 · 매출 $88.5B",
+        },
+      ],
       briefingUrl: `${base}/archive/2026-06-02`,
       articleUrl: (slug) => `${base}/article/${slug}`,
       manageUrl: `${base}/preferences?token=${manageToken}`,
